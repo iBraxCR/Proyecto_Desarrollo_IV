@@ -2,99 +2,88 @@
 
 Entrega el 02/12/2026. Última revisión: 14/11/2026.
 
-Lo marcado con [x] ya está listo.
+Cada uno se encarga de su módulo completo (base de datos, API, web y pruebas) para que en la defensa
+pueda explicar todo lo que hizo. Joschua ya montó la base del proyecto, por eso le toca menos.
 
-## Base de datos
+## Lo que ya está (Joschua)
 
-- [x] Tablas con llaves foráneas, unique y check
-- [x] Datos de prueba
-- [x] MySQL y phpMyAdmin en Docker
-- [ ] Procedimiento o transacción para registrar una venta (que baje el stock, guarde el kardex y los totales al mismo tiempo)
+- [x] Docker con base de datos, API, web y phpMyAdmin
+- [x] Tablas, llaves foráneas y datos de prueba
+- [x] Login con JWT, roles y contraseñas con bcrypt
+- [x] CRUD en la API de productos, categorías, proveedores, clientes y usuarios
+- [x] Pantallas de inicio y productos (listado, crear y editar)
+- [x] Pruebas con PHPUnit y Vitest, README y Swagger
+
+---
+
+## Yeremi: ventas y movimientos de inventario
+
+Base de datos
+- [ ] Transacción o procedimiento para registrar una venta (que baje el stock, guarde el kardex y los totales al mismo tiempo)
 - [ ] Que no se pueda vender si no hay stock suficiente
-- [ ] Meter más ventas y clientes de prueba para que los reportes tengan datos
-- [ ] Sacar el diagrama E-R como imagen para el documento
+- [ ] Meter más ventas de prueba para que los reportes tengan datos
 
-## API
-
-- [x] CRUD con paginación de productos, categorías, proveedores, clientes y usuarios
-- [x] Manejo de errores y respuestas con el mismo formato
-- [x] Pruebas con PHPUnit de los servicios
-- [ ] Ventas: crear con varios productos, listar, ver detalle y anular. Al crear hay que revisar stock, rebajar inventario y calcular IVA
-- [ ] Envíos: CRUD y cambio de estado (Pendiente, En tránsito, Entregado, Devuelto), número de guía y fechas
+API
+- [ ] Ventas: crear con varios productos, listar, ver detalle y anular. Al crear revisar stock, rebajar inventario y calcular IVA
 - [ ] Movimientos de inventario: entradas, salidas y ajustes, y el historial de cada producto
-- [ ] Endpoints para los reportes
-- [ ] Pruebas de ventas, envíos y movimientos
-- [ ] Alguna prueba contra la base de datos real (login y crear venta)
-- [ ] Revisar la cobertura de las pruebas
+- [ ] Pruebas de VentaService y MovimientoService
+- [ ] Una prueba contra la base real de crear venta
 
-## Web
+Web
+- [ ] Pantalla de venta: buscar producto o escanear código, carrito, cliente y forma de pago
+- [ ] Historial de ventas con detalle
+- [ ] Registrar entrada o salida y ver el kardex de un producto
+- [ ] Agregar datos de ventas en la pantalla de inicio
 
-- [x] Login, protección de rutas y token en las peticiones
-- [x] Pantalla de inicio con indicadores
-- [x] Productos: listado con búsqueda y filtros, crear y editar
-- [x] Se ve bien en celular
-- [ ] Usuarios (lo pide el enunciado): listar, crear, editar, activar/desactivar y cambiar rol. Solo Admin
-- [ ] Pantallas de categorías, proveedores y clientes
-- [ ] Ventas: buscar producto o escanear código, carrito, cliente y forma de pago. También el historial
+Reportes
+- [ ] Ventas por día, semana o mes (gráfico y exportar)
+- [ ] Productos más vendidos (gráfico y exportar)
+
+## Jahiem: envíos y app móvil
+
+API
+- [ ] Envíos: CRUD y cambio de estado (Pendiente, En tránsito, Entregado, Devuelto), número de guía y fechas
+- [ ] Endpoint para subir la foto de entrega
+- [ ] Pruebas de EnvioService
+
+Web
 - [ ] Envíos: lista por estado, detalle y cambiar estado
-- [ ] Movimientos: registrar entrada o salida y ver el kardex de un producto
-- [ ] Agregar datos de ventas al inicio
-- [ ] Mensaje de confirmación al guardar o borrar
-- [ ] Probar con teclado y pasar Lighthouse
+- [ ] Pantallas de clientes y proveedores (copiar la estructura de productos)
 
-## App móvil
-
+App móvil
 - [ ] Decidir con qué hacerla (Ionic con Angular sería lo más fácil porque ya usamos Angular)
 - [ ] Login contra la misma API
 - [ ] Ver productos y stock
 - [ ] Usar la cámara para leer el código de barras
 - [ ] GPS y foto para confirmar la entrega de un envío (la tabla `envios` ya tiene `latitud`, `longitud` y `foto_entrega_url`)
-- [ ] Endpoint para subir la foto
 
-## Docker y nube
+Reportes
+- [ ] Envíos por estado y por provincia (gráfico y exportar)
 
-- [x] docker-compose con base de datos, API, web y phpMyAdmin
-- [x] Un Dockerfile por servicio
+## Joschua
+
+- [ ] Crear el repositorio en Git y darles acceso
+- [ ] Pantallas de usuarios (solo Admin) y categorías
+- [ ] Reporte de stock bajo y valor del inventario por categoría
+- [ ] Limitar intentos de login y que cada usuario pueda cambiar su contraseña
 - [ ] Subirlo a un servidor (Railway, Render, un VPS...)
-- [ ] HTTPS
+- [ ] HTTPS en el servidor
 - [ ] Configuración de producción: claves nuevas, `CORS_ORIGINS` con el dominio real
+- [ ] Revisar y unir el trabajo de los demás antes de la entrega
 
-## Reportes (mínimo 4, con gráfico y exportar a CSV o PDF)
+## Entre los tres
 
-- [ ] Ventas por día, semana o mes
-- [ ] Productos más vendidos
-- [ ] Stock bajo y valor del inventario por categoría
-- [ ] Envíos por estado y por provincia
-- [ ] Si da tiempo: ventas por vendedor o por forma de pago
-- [ ] Filtro por fechas
+- [ ] Cada uno actualiza Swagger con sus endpoints
+- [ ] Documento técnico: cada uno escribe la parte de su módulo (Joschua hace introducción, arquitectura, modelo E-R e instalación)
+- [ ] Manual de usuario con capturas de cada módulo
+- [ ] Video de 10 a 15 minutos (cada uno presenta su parte)
+- [ ] Todos hacen commits de su propio trabajo
+- [ ] Preparar la defensa
 
-## Seguridad
+## Fechas
 
-- [x] JWT con expiración, roles y contraseñas con bcrypt
-- [x] Validaciones en el front y en la API
-- [x] Claves fuera del código (`.env` y `secrets/`)
-- [ ] Limitar intentos de login
-- [ ] Que cada usuario pueda cambiar su contraseña
-- [ ] Headers de seguridad en la API (ahora solo los pone nginx)
-
-## Documentación y entrega
-
-- [x] README
-- [x] Swagger en http://localhost:8080/docs/ (hay que ir actualizándolo)
-- [x] Archivo `Data/RESTRequest/api.http` para probar la API
-- [ ] Repositorio en Git con commits de todos
-- [ ] Documento técnico: introducción, arquitectura, diagramas, modelo E-R, API e instalación
-- [ ] Manual de usuario con capturas
-- [ ] Video de 10 a 15 minutos
-- [ ] Preparar la defensa (cada uno tiene que explicar lo que hizo)
-
-## Orden que vamos a seguir
-
-1. Crear el repo y repartir tareas
-2. Ventas y movimientos de inventario
-3. Envíos
-4. Pantallas de usuarios, clientes, categorías y proveedores
-5. Reportes
-6. App móvil
-7. Subir a la nube
-8. Documento, manual y video
+1. **16/11**: repo creado y cada uno con su rama
+2. **23/11**: ventas, kardex y envíos funcionando en la API y la web
+3. **28/11**: reportes, app móvil y pantallas que faltan
+4. **30/11**: subido a la nube, documento y manual
+5. **01/12**: grabar el video

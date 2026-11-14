@@ -28,7 +28,7 @@ Todas las respuestas tienen la misma forma: `{ success, data, meta }` cuando sal
 
 ## Cómo levantarlo
 
-Hay que tener Docker Desktop instalado.
+Hay que tener Docker Desktop instalado. Todos los comandos se corren dentro de la carpeta `InventarioPyme/`.
 
 1. Copiar `.env.example` a `.env` y poner un `JWT_SECRET` largo (mínimo 32 caracteres).
 2. Copiar los dos archivos de `secrets/*.txt.example` quitándoles el `.example` y poner contraseñas.
