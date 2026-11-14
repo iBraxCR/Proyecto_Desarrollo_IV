@@ -1,0 +1,318 @@
+openapi: 3.1.0
+info:
+  title: API Inventario, Ventas y Envíos PYME
+  version: 0.1.0
+  description: |
+    API del proyecto final de IF0009.
+
+    Para probar: hacer login en `POST /api/auth/login`, copiar el token y
+    pegarlo en *Authorize*. Usuario de prueba: `admin@pyme.cr` / `Admin123!`
+    (tambien estan `ventas@pyme.cr` y `bodega@pyme.cr`, ver README).
+
+    Las respuestas vienen como `{ success, data, meta }` y los errores como
+    `{ success: false, error: { message, details } }`.
+
+    Los listados aceptan `page`, `limit` (max 100), `search`, `sort` y `order`.
+servers:
+  - url: /api
+security:
+  - bearer: []
+
+tags:
+  - name: Auth
+  - name: Productos
+    description: Crear, editar y borrar: Admin y Bodega.
+  - name: Categorías
+    description: Crear, editar y borrar: Admin y Bodega.
+  - name: Proveedores
+    description: Crear, editar y borrar: Admin y Bodega.
+  - name: Clientes
+    description: Crear, editar y borrar: Admin y Vendedor.
+  - name: Usuarios
+    description: Solo Admin.
+
+paths:
+  /health:
+    get:
+      tags: [Auth]
+      summary: Estado de la API
+      security: []
+      responses:
+        '200': { description: OK }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: admin@pyme.cr }
+                password: { type: string, example: Admin123! }
+      responses:
+        '200':
+          description: Token emitido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      token: { type: string }
+                      expires_in: { type: integer, example: 28800 }
+                      usuario: { $ref: '#/components/schemas/Usuario' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Usuario desactivado }
+        '422': { $ref: '#/components/responses/Validation' }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Perfil del usuario autenticado
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /productos:
+    get:
+      tags: [Productos]
+      summary: Listar productos (paginado)
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/search'
+        - { name: sort, in: query, schema: { type: string, enum: [id, nombre, sku, precio_venta, stock, creado_en] } }
+        - $ref: '#/components/parameters/order'
+        - { name: categoria_id, in: query, schema: { type: integer } }
+        - { name: proveedor_id, in: query, schema: { type: integer } }
+        - { name: activo, in: query, schema: { type: boolean } }
+        - { name: stock_bajo, in: query, description: Solo productos con stock ≤ stock mínimo, schema: { type: boolean } }
+      responses:
+        '200': { $ref: '#/components/responses/Page' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Productos]
+      summary: Crear producto
+      requestBody: { $ref: '#/components/requestBodies/Producto' }
+      responses:
+        '201': { description: Creado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Validation' }
+  /productos/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [Productos]
+      summary: Obtener producto
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Productos]
+      summary: Actualizar producto (campos parciales; el stock no se edita aquí)
+      requestBody: { $ref: '#/components/requestBodies/Producto' }
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Validation' }
+    delete:
+      tags: [Productos]
+      summary: Eliminar producto
+      responses:
+        '204': { description: Eliminado }
+        '409': { description: Tiene ventas o movimientos asociados }
+
+  /categorias:
+    get:
+      tags: [Categorías]
+      summary: Listar categorías
+      parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Page' } }
+    post:
+      tags: [Categorías]
+      summary: Crear categoría
+      requestBody: { $ref: '#/components/requestBodies/Categoria' }
+      responses: { '201': { description: Creada }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Validation' } }
+  /categorias/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Categorías], summary: Obtener categoría, responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } } }
+    put: { tags: [Categorías], summary: Actualizar categoría, requestBody: { $ref: '#/components/requestBodies/Categoria' }, responses: { '200': { description: OK } } }
+    delete: { tags: [Categorías], summary: Eliminar categoría, responses: { '204': { description: Eliminada }, '409': { description: Tiene productos } } }
+
+  /proveedores:
+    get:
+      tags: [Proveedores]
+      summary: Listar proveedores
+      parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: activo, in: query, schema: { type: boolean } }]
+      responses: { '200': { $ref: '#/components/responses/Page' } }
+    post:
+      tags: [Proveedores]
+      summary: Crear proveedor
+      requestBody: { $ref: '#/components/requestBodies/Proveedor' }
+      responses: { '201': { description: Creado }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Validation' } }
+  /proveedores/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Proveedores], summary: Obtener proveedor, responses: { '200': { description: OK } } }
+    put: { tags: [Proveedores], summary: Actualizar proveedor, requestBody: { $ref: '#/components/requestBodies/Proveedor' }, responses: { '200': { description: OK } } }
+    delete: { tags: [Proveedores], summary: Eliminar proveedor, responses: { '204': { description: Eliminado } } }
+
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes
+      parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: provincia, in: query, schema: { $ref: '#/components/schemas/Provincia' } }]
+      responses: { '200': { $ref: '#/components/responses/Page' } }
+    post:
+      tags: [Clientes]
+      summary: Crear cliente
+      requestBody: { $ref: '#/components/requestBodies/Cliente' }
+      responses: { '201': { description: Creado }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Validation' } }
+  /clientes/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Clientes], summary: Obtener cliente, responses: { '200': { description: OK } } }
+    put: { tags: [Clientes], summary: Actualizar cliente, requestBody: { $ref: '#/components/requestBodies/Cliente' }, responses: { '200': { description: OK } } }
+    delete: { tags: [Clientes], summary: Eliminar cliente, responses: { '204': { description: Eliminado }, '409': { description: Tiene ventas } } }
+
+  /roles:
+    get: { tags: [Usuarios], summary: Listar roles, responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios
+      parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: rol_id, in: query, schema: { type: integer } }]
+      responses: { '200': { $ref: '#/components/responses/Page' }, '403': { $ref: '#/components/responses/Forbidden' } }
+    post:
+      tags: [Usuarios]
+      summary: Crear usuario (la contraseña se guarda con bcrypt)
+      requestBody: { $ref: '#/components/requestBodies/UsuarioInput' }
+      responses: { '201': { description: Creado }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Validation' } }
+  /usuarios/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Usuarios], summary: Obtener usuario, responses: { '200': { description: OK } } }
+    put: { tags: [Usuarios], summary: Actualizar usuario (password opcional), requestBody: { $ref: '#/components/requestBodies/UsuarioInput' }, responses: { '200': { description: OK }, '409': { description: No puede desactivarse a sí mismo } } }
+    delete: { tags: [Usuarios], summary: Eliminar usuario, responses: { '204': { description: Eliminado }, '409': { description: No puede eliminarse a sí mismo } } }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+    search: { name: search, in: query, schema: { type: string } }
+    order: { name: order, in: query, schema: { type: string, enum: [asc, desc] } }
+
+  schemas:
+    Provincia: { type: string, enum: [San José, Alajuela, Cartago, Heredia, Guanacaste, Puntarenas, Limón] }
+    Meta:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        pages: { type: integer }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            message: { type: string }
+            details: { type: object, additionalProperties: { type: string } }
+    Producto:
+      type: object
+      required: [categoria_id, sku, nombre, precio_venta]
+      properties:
+        categoria_id: { type: integer, example: 1 }
+        proveedor_id: { type: [integer, 'null'], example: 1 }
+        sku: { type: string, example: CAF-010 }
+        codigo_barras: { type: [string, 'null'], example: '7441001000999' }
+        nombre: { type: string, example: Café Tarrazú 250 g }
+        descripcion: { type: [string, 'null'] }
+        precio_compra: { type: number, example: 1800 }
+        precio_venta: { type: number, example: 2900 }
+        stock: { type: integer, description: Solo al crear, example: 20 }
+        stock_minimo: { type: integer, example: 5 }
+        imagen_url: { type: [string, 'null'] }
+        activo: { type: boolean }
+    Categoria:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, example: Bebidas frías }
+        descripcion: { type: [string, 'null'] }
+    Proveedor:
+      type: object
+      required: [nombre, cedula_juridica]
+      properties:
+        nombre: { type: string }
+        cedula_juridica: { type: string, example: 3-101-123456 }
+        contacto: { type: [string, 'null'] }
+        telefono: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
+        direccion: { type: [string, 'null'] }
+        activo: { type: boolean }
+    Cliente:
+      type: object
+      required: [cedula, nombre_completo]
+      properties:
+        cedula: { type: string, example: 1-1111-2222 }
+        nombre_completo: { type: string }
+        email: { type: [string, 'null'], format: email }
+        telefono: { type: [string, 'null'] }
+        provincia: { $ref: '#/components/schemas/Provincia' }
+        direccion: { type: [string, 'null'] }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        rol_id: { type: integer }
+        nombre_completo: { type: string }
+        email: { type: string }
+        activo: { type: boolean }
+        rol: { type: object, properties: { id: { type: integer }, nombre: { type: string } } }
+    UsuarioInput:
+      type: object
+      required: [nombre_completo, email, password, rol_id]
+      properties:
+        nombre_completo: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 72 }
+        rol_id: { type: integer }
+        activo: { type: boolean }
+
+  requestBodies:
+    Producto: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }
+    Categoria: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Categoria' } } } }
+    Proveedor: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Proveedor' } } } }
+    Cliente: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Cliente' } } } }
+    UsuarioInput: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UsuarioInput' } } } }
+
+  responses:
+    Page:
+      description: Página de resultados
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean }
+              data: { type: array, items: { type: object } }
+              meta: { $ref: '#/components/schemas/Meta' }
+    Unauthorized: { description: Falta el token o es inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: El rol no tiene permiso, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: No encontrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Duplicado o con registros asociados, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Validation: { description: Datos inválidos (detalle por campo), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }

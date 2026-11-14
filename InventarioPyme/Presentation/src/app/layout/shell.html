@@ -1,0 +1,42 @@
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<div class="frame">
+  <header class="rail">
+    <a routerLink="/" class="brand" aria-label="Inventario PYME, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">IP</span>
+      <span class="brand-text">
+        <strong>Inventario PYME</strong>
+        <span class="mono">IF0009 · UCR</span>
+      </span>
+    </a>
+
+    <nav aria-label="Secciones" class="nav">
+      @for (item of nav(); track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          ariaCurrentWhenActive="page"
+          class="nav-link"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="me">
+      <span class="avatar mono" aria-hidden="true">{{ initials() }}</span>
+      <span class="me-text">
+        <strong>{{ auth.usuario()?.nombre_completo }}</strong>
+        <span class="mono">{{ auth.rol() }}</span>
+      </span>
+      <button type="button" class="logout" (click)="auth.logout()">
+        Salir
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido" class="content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

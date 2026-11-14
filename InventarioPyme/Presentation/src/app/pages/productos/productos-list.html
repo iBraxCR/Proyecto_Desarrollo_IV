@@ -1,0 +1,134 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Inventario</span>
+    <h1>Productos</h1>
+  </div>
+  @if (canEdit()) {
+    <a routerLink="/productos/nuevo" class="btn btn-primary">+ Nuevo producto</a>
+  }
+</header>
+
+<section class="toolbar" aria-label="Filtros">
+  <div class="field search">
+    <label for="buscar" class="sr-only">Buscar</label>
+    <input
+      id="buscar"
+      class="input"
+      type="search"
+      placeholder="Buscar por nombre, SKU o código de barras"
+      [value]="q() ?? ''"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+
+  <div class="field">
+    <label for="categoria" class="sr-only">Categoría</label>
+    <select
+      id="categoria"
+      class="input"
+      [value]="categoria() ?? ''"
+      (change)="setQuery({ categoria: $any($event.target).value || null, page: null })"
+    >
+      <option value="">Todas las categorías</option>
+      @for (cat of categorias.value() ?? []; track cat.id) {
+        <option [value]="cat.id" [selected]="categoria() === '' + cat.id">{{ cat.nombre }}</option>
+      }
+    </select>
+  </div>
+
+  <button
+    type="button"
+    class="btn chip"
+    [class.is-on]="bajo() === '1'"
+    [attr.aria-pressed]="bajo() === '1'"
+    (click)="setQuery({ bajo: bajo() === '1' ? null : '1', page: null })"
+  >
+    <span class="dot" aria-hidden="true"></span> Solo por reponer
+  </button>
+</section>
+
+@if (actionError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<div class="sheet" [attr.aria-busy]="productos.isLoading()">
+  @if (loadError(); as message) {
+    <div class="state">
+      <p class="notice notice-error" role="alert">{{ message }}</p>
+      <button type="button" class="btn" (click)="productos.reload()">Reintentar</button>
+    </div>
+  } @else if (!productos.isLoading() && rows().length === 0) {
+    <div class="state">
+      <p class="state-title">No hay productos con esos filtros.</p>
+      <button type="button" class="btn" (click)="setQuery({ q: null, categoria: null, bajo: null, page: null })">
+        Limpiar filtros
+      </button>
+    </div>
+  } @else {
+    <table>
+      <caption class="sr-only">Listado de productos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col" class="hide-sm">Categoría</th>
+          <th scope="col" class="num">Precio</th>
+          <th scope="col" class="num">Stock</th>
+          <th scope="col">Estado</th>
+          @if (canEdit()) {
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of rows(); track p.id) {
+          @let state = stockState(p);
+          <tr [class.is-dim]="state === 'off'">
+            <td>
+              <span class="name">{{ p.nombre }}</span>
+              <span class="mono sku">{{ p.sku }}</span>
+            </td>
+            <td class="hide-sm">{{ p.categoria?.nombre }}</td>
+            <td class="num mono c-price">{{ p.precio_venta | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+            <td class="num mono c-stock">
+              <span class="qty" [attr.data-state]="state">{{ p.stock }}</span>
+              <span class="min">/ {{ p.stock_minimo }}</span>
+            </td>
+            <td class="c-state"><span class="tag tag-{{ state }}">{{ stockLabel[state] }}</span></td>
+            @if (canEdit()) {
+              <td class="actions">
+                @if (confirmId() === p.id) {
+                  <span class="confirm" role="group" [attr.aria-label]="'Confirmar eliminación de ' + p.nombre">
+                    <button type="button" class="btn btn-sm btn-danger" (click)="remove(p)">Eliminar</button>
+                    <button type="button" class="btn btn-sm btn-ghost" (click)="confirmId.set(null)">Cancelar</button>
+                  </span>
+                } @else {
+                  <a class="btn btn-sm btn-ghost" [routerLink]="['/productos', p.id]" [attr.aria-label]="'Editar ' + p.nombre">Editar</a>
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="confirmId.set(p.id)" [attr.aria-label]="'Eliminar ' + p.nombre">
+                    Quitar
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr class="skeleton" aria-hidden="true"><td colspan="6"><span></span></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (meta(); as m) {
+  <nav class="pager" aria-label="Paginación">
+    <p class="mono">
+      @if (range(); as r) { {{ r.from }}–{{ r.to }} de {{ r.total }} }
+    </p>
+    <div class="pager-buttons">
+      <button type="button" class="btn btn-sm" [disabled]="m.page <= 1" (click)="setQuery({ page: m.page - 1 })">← Anterior</button>
+      <span class="mono page-num">{{ m.page }} / {{ m.pages }}</span>
+      <button type="button" class="btn btn-sm" [disabled]="m.page >= m.pages" (click)="setQuery({ page: m.page + 1 })">Siguiente →</button>
+    </div>
+  </nav>
+}

@@ -1,0 +1,79 @@
+<header class="hello">
+  <span class="eyebrow">{{ today | date: "EEEE d 'de' MMMM" }}</span>
+  <h1>Resumen del inventario</h1>
+</header>
+
+@if (error(); as message) {
+  <div class="notice notice-error" role="alert">
+    {{ message }}
+    <button type="button" class="btn btn-sm" (click)="resumen.reload()">Reintentar</button>
+  </div>
+}
+
+@let r = resumen.value();
+
+<section class="kpis" aria-label="Indicadores" [attr.aria-busy]="resumen.isLoading()">
+  <a routerLink="/productos" [queryParams]="{ bajo: 1 }" class="kpi kpi-hero">
+    <span class="eyebrow">Por reponer</span>
+    <strong class="mono">{{ r?.porReponerTotal ?? '—' }}</strong>
+    <span class="kpi-note">productos con stock bajo el mínimo →</span>
+  </a>
+
+  <div class="kpi">
+    <span class="eyebrow">Productos activos</span>
+    <strong class="mono">{{ r?.productos ?? '—' }}</strong>
+  </div>
+  <div class="kpi">
+    <span class="eyebrow">Clientes</span>
+    <strong class="mono">{{ r?.clientes ?? '—' }}</strong>
+  </div>
+  <div class="kpi">
+    <span class="eyebrow">Categorías</span>
+    <strong class="mono">{{ r?.categorias?.length ?? '—' }}</strong>
+  </div>
+</section>
+
+<div class="columns">
+  <section class="sheet" aria-labelledby="reponer-title">
+    <header class="sheet-head">
+      <h2 id="reponer-title">Productos con stock bajo</h2>
+      <a routerLink="/productos" [queryParams]="{ bajo: 1 }" class="link">Ver todos</a>
+    </header>
+
+    @if (r && r.porReponer.length === 0) {
+      <p class="empty">No hay productos con stock bajo.</p>
+    }
+    <ul class="restock">
+      @for (p of r?.porReponer ?? []; track p.id) {
+        <li>
+          <div class="restock-text">
+            <span class="name">{{ p.nombre }}</span>
+            <span class="mono sku">{{ p.sku }}</span>
+          </div>
+          <div class="meter" role="img" [attr.aria-label]="p.stock + ' de un mínimo de ' + p.stock_minimo">
+            <span class="meter-fill" [style.width.%]="fill(p)" [class.is-out]="p.stock === 0"></span>
+            <span class="meter-min" aria-hidden="true"></span>
+          </div>
+          <span class="mono count"><strong>{{ p.stock }}</strong>/{{ p.stock_minimo }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="sheet" aria-labelledby="cat-title">
+    <header class="sheet-head">
+      <h2 id="cat-title">Productos por categoría</h2>
+    </header>
+    <ul class="bars">
+      @for (c of r?.categorias ?? []; track c.id) {
+        <li>
+          <span class="bar-label">{{ c.nombre }}</span>
+          <span class="bar-track" aria-hidden="true">
+            <span class="bar" [style.width.%]="((c.productos_count ?? 0) / maxPorCategoria()) * 100"></span>
+          </span>
+          <span class="mono bar-value">{{ c.productos_count ?? 0 }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

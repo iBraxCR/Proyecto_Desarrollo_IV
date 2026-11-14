@@ -1,0 +1,129 @@
+<a routerLink="/productos" class="back">← Productos</a>
+
+<header class="head">
+  <span class="eyebrow">Productos</span>
+  <h1>{{ isEdit() ? (current()?.nombre ?? 'Editar producto') : 'Nuevo producto' }}</h1>
+</header>
+
+@if (serverError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<form class="layout" (submit)="onSubmit($event)" novalidate [attr.aria-busy]="loading()">
+  <section class="sheet" aria-labelledby="sec-ident">
+    <h2 id="sec-ident" class="sec-title">Identificación</h2>
+
+    <div class="grid">
+      <div class="field">
+        <label for="sku">SKU</label>
+        <input id="sku" class="input mono upper" [formField]="f.sku" autocomplete="off"
+               [attr.aria-invalid]="f.sku().touched() && f.sku().invalid()" aria-describedby="sku-error" />
+        <app-field-error [field]="f.sku" errorId="sku-error" />
+      </div>
+
+      <div class="field">
+        <label for="barras">Código de barras <span class="opt">opcional</span></label>
+        <input id="barras" class="input mono" [formField]="f.codigo_barras" inputmode="numeric" autocomplete="off"
+               [attr.aria-invalid]="f.codigo_barras().touched() && f.codigo_barras().invalid()" aria-describedby="barras-error" />
+        <app-field-error [field]="f.codigo_barras" errorId="barras-error" />
+      </div>
+
+      <div class="field wide">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" class="input" [formField]="f.nombre"
+               [attr.aria-invalid]="f.nombre().touched() && f.nombre().invalid()" aria-describedby="nombre-error" />
+        <app-field-error [field]="f.nombre" errorId="nombre-error" />
+      </div>
+
+      <div class="field">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" class="input" [formField]="f.categoria_id"
+                [attr.aria-invalid]="f.categoria_id().touched() && f.categoria_id().invalid()" aria-describedby="categoria-error">
+          <option value="">Elija…</option>
+          @for (c of categorias.value() ?? []; track c.id) {
+            <option [value]="'' + c.id">{{ c.nombre }}</option>
+          }
+        </select>
+        <app-field-error [field]="f.categoria_id" errorId="categoria-error" />
+      </div>
+
+      <div class="field">
+        <label for="proveedor">Proveedor <span class="opt">opcional</span></label>
+        <select id="proveedor" class="input" [formField]="f.proveedor_id">
+          <option value="">Sin proveedor</option>
+          @for (p of proveedores.value() ?? []; track p.id) {
+            <option [value]="'' + p.id">{{ p.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field wide">
+        <label for="descripcion">Descripción <span class="opt">opcional</span></label>
+        <textarea id="descripcion" class="input" [formField]="f.descripcion" rows="3"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="sheet" aria-labelledby="sec-precio">
+      <h2 id="sec-precio" class="sec-title">Precio</h2>
+      <div class="field">
+        <label for="compra">Costo (₡)</label>
+        <input id="compra" class="input mono" type="number" step="1" [formField]="f.precio_compra"
+               [attr.aria-invalid]="f.precio_compra().touched() && f.precio_compra().invalid()" aria-describedby="compra-error" />
+        <app-field-error [field]="f.precio_compra" errorId="compra-error" />
+      </div>
+      <div class="field">
+        <label for="venta">Precio de venta (₡)</label>
+        <input id="venta" class="input mono" type="number" step="1" [formField]="f.precio_venta"
+               [attr.aria-invalid]="f.precio_venta().touched() && f.precio_venta().invalid()" aria-describedby="venta-error" />
+        <app-field-error [field]="f.precio_venta" errorId="venta-error" />
+      </div>
+      <p class="margin" aria-live="polite">
+        @if (margin(); as m) {
+          <span class="eyebrow">Margen</span>
+          <strong class="mono" [class.neg]="m.amount < 0">{{ m.amount | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</strong>
+          <span class="mono pct">{{ m.pct }} %</span>
+        } @else {
+          <span class="eyebrow">Margen</span> <span class="pct">sin precio</span>
+        }
+      </p>
+    </section>
+
+    <section class="sheet" aria-labelledby="sec-stock">
+      <h2 id="sec-stock" class="sec-title">Stock</h2>
+      @if (!isEdit()) {
+        <div class="field">
+          <label for="stock">Stock inicial</label>
+          <input id="stock" class="input mono" type="number" step="1" [formField]="f.stock"
+                 [attr.aria-invalid]="f.stock().touched() && f.stock().invalid()" aria-describedby="stock-error" />
+          <app-field-error [field]="f.stock" errorId="stock-error" />
+        </div>
+      } @else {
+        <p class="stock-now">
+          <span class="eyebrow">Stock actual</span>
+          <strong class="mono">{{ current()?.stock ?? '—' }}</strong>
+          <span class="hint">Cambia con entradas, salidas y ventas.</span>
+        </p>
+      }
+      <div class="field">
+        <label for="minimo">Stock mínimo</label>
+        <input id="minimo" class="input mono" type="number" step="1" [formField]="f.stock_minimo"
+               aria-describedby="minimo-hint minimo-error" />
+        <span class="hint" id="minimo-hint">Al llegar aquí, el producto aparece en «por reponer».</span>
+        <app-field-error [field]="f.stock_minimo" errorId="minimo-error" />
+      </div>
+      <label class="switch">
+        <input type="checkbox" [formField]="f.activo" />
+        <span>Producto activo</span>
+      </label>
+    </section>
+
+    <div class="submit-bar">
+      <a routerLink="/productos" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary" [disabled]="f().submitting() || loading()">
+        {{ f().submitting() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Crear producto' }}
+      </button>
+    </div>
+  </aside>
+</form>

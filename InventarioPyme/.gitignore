@@ -1,0 +1,15 @@
+# Secretos locales (usar los .example como plantilla)
+.env
+secrets/*.txt
+
+# Dependencias y builds
+Data/vendor/
+Presentation/node_modules/
+Presentation/dist/
+Presentation/.angular/
+
+# Varios
+.DS_Store
+Thumbs.db
+*.log
+.phpunit.cache/

@@ -1,0 +1,40 @@
+@host = http://localhost:8080/api
+
+### Login (copie el token en @token)
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@pyme.cr", "password": "Admin123!" }
+
+###
+@token = {{login.response.body.data.token}}
+
+### Perfil
+GET {{host}}/auth/me
+Authorization: Bearer {{token}}
+
+### Productos paginados con stock bajo
+GET {{host}}/productos?page=1&limit=5&stock_bajo=1&sort=stock
+Authorization: Bearer {{token}}
+
+### Crear producto
+POST {{host}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoria_id": 1, "proveedor_id": 1, "sku": "CAF-010", "nombre": "Café Tarrazú 250 g",
+  "precio_compra": 1800, "precio_venta": 2900, "stock": 20, "stock_minimo": 5
+}
+
+### Actualizar producto
+PUT {{host}}/productos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "precio_venta": 5400 }
+
+### Clientes de Cartago
+GET {{host}}/clientes?provincia=Cartago
+Authorization: Bearer {{token}}
