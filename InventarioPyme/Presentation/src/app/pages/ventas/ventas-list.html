@@ -1,0 +1,102 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Ventas</span>
+    <h1>Historial de ventas</h1>
+  </div>
+  @if (puedeVender()) {
+    <a routerLink="/ventas/nueva" class="btn btn-primary">+ Nueva venta</a>
+  }
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <div class="field">
+    <label for="buscar">Buscar</label>
+    <input
+      id="buscar"
+      class="input"
+      type="search"
+      placeholder="Número de venta, cliente o cédula"
+      [value]="q() ?? ''"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+  <div class="field">
+    <label for="estado">Estado</label>
+    <select id="estado" class="input" (change)="setQuery({ estado: $any($event.target).value || null, page: null })">
+      <option value="" [selected]="!estado()">Todos</option>
+      @for (e of ['Pagada', 'Pendiente', 'Anulada']; track e) {
+        <option [value]="e" [selected]="estado() === e">{{ e }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="desde">Desde</label>
+    <input id="desde" class="input" type="date" [value]="desde() ?? ''" (change)="setQuery({ desde: $any($event.target).value || null, page: null })" />
+  </div>
+  <div class="field">
+    <label for="hasta">Hasta</label>
+    <input id="hasta" class="input" type="date" [value]="hasta() ?? ''" (change)="setQuery({ hasta: $any($event.target).value || null, page: null })" />
+  </div>
+  @if (hayFiltros()) {
+    <button type="button" class="btn btn-ghost limpiar" (click)="limpiar()">Limpiar</button>
+  }
+</section>
+
+<div class="sheet" [attr.aria-busy]="ventas.isLoading()">
+  @if (loadError(); as message) {
+    <div class="state">
+      <p class="notice notice-error" role="alert">{{ message }}</p>
+      <button type="button" class="btn" (click)="ventas.reload()">Reintentar</button>
+    </div>
+  } @else if (!ventas.isLoading() && rows().length === 0) {
+    <div class="state">
+      <p class="state-title">No hay ventas con esos filtros.</p>
+    </div>
+  } @else {
+    <table>
+      <caption class="sr-only">Ventas</caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Cliente</th>
+          <th scope="col" class="hide-sm">Pago</th>
+          <th scope="col" class="num hide-sm">Productos</th>
+          <th scope="col" class="num">Total</th>
+          <th scope="col">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of rows(); track v.id) {
+          <tr [class.is-dim]="v.estado === 'Anulada'">
+            <td class="mono"><a [routerLink]="['/ventas', v.id]" class="link-venta">{{ v.id }}</a></td>
+            <td class="mono fecha">{{ v.fecha | date: 'dd/MM/yy HH:mm' }}</td>
+            <td>
+              <span class="name">{{ v.cliente?.nombre_completo }}</span>
+              <span class="mono sku">{{ v.cliente?.cedula }}</span>
+            </td>
+            <td class="hide-sm">{{ v.metodo_pago }}</td>
+            <td class="num mono hide-sm">{{ v.detalles_count }}</td>
+            <td class="num mono">{{ v.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+            <td><span class="tag tag-{{ v.estado.toLowerCase() }}">{{ v.estado }}</span></td>
+          </tr>
+        } @empty {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr class="skeleton" aria-hidden="true"><td colspan="7"><span></span></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (meta(); as m) {
+  <nav class="pager" aria-label="Paginación">
+    <p class="mono">{{ m.total }} ventas</p>
+    <div class="pager-buttons">
+      <button type="button" class="btn btn-sm" [disabled]="m.page <= 1" (click)="setQuery({ page: m.page - 1 })">← Anterior</button>
+      <span class="mono page-num">{{ m.page }} / {{ m.pages }}</span>
+      <button type="button" class="btn btn-sm" [disabled]="m.page >= m.pages" (click)="setQuery({ page: m.page + 1 })">Siguiente →</button>
+    </div>
+  </nav>
+}

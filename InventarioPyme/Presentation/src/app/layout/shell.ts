@@ -12,7 +12,10 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { path: '/', label: 'Inicio', exact: true },
+  { path: '/ventas', label: 'Ventas' },
   { path: '/productos', label: 'Productos' },
+  { path: '/movimientos', label: 'Movimientos' },
+  { path: '/reportes', label: 'Reportes' },
 ];
 
 @Component({
@@ -24,6 +27,8 @@ const NAV: NavItem[] = [
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+
+  protected readonly puedeVender = computed(() => this.auth.hasRole('Admin', 'Vendedor'));
 
   protected readonly nav = computed(() =>
     NAV.filter((item) => !item.roles || this.auth.hasRole(...item.roles)),

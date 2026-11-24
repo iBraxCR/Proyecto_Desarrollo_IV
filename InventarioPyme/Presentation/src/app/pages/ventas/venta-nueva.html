@@ -1,0 +1,177 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Ventas</span>
+    <h1>Nueva venta</h1>
+  </div>
+</header>
+
+<div class="pos">
+  <section class="sheet panel" aria-labelledby="t-productos">
+    <h2 id="t-productos" class="panel-title">Productos</h2>
+
+    <div class="field buscar">
+      <label for="buscar-producto">Buscar o escanear</label>
+      <input
+        #buscador
+        id="buscar-producto"
+        class="input"
+        type="search"
+        autocomplete="off"
+        placeholder="Nombre, SKU o código de barras y Enter"
+        [value]="textoProducto()"
+        (input)="onBuscarProducto($any($event.target).value)"
+        (keydown.enter)="onEnterProducto($event)"
+        aria-describedby="buscar-hint"
+      />
+      <span id="buscar-hint" class="hint">Con el lector de código de barras se agrega solo.</span>
+    </div>
+
+    @if (aviso(); as texto) {
+      <p class="notice notice-warn" role="status">{{ texto }}</p>
+    }
+
+    @if (productos.value(); as encontrados) {
+      @if (textoProducto().trim()) {
+        <ul class="resultados" aria-label="Resultados">
+          @for (p of encontrados; track p.id) {
+            <li>
+              <button type="button" class="resultado" (click)="agregarProducto(p)" [disabled]="p.stock === 0">
+                <span>
+                  <span class="name">{{ p.nombre }}</span>
+                  <span class="mono sku">{{ p.sku }} · stock {{ p.stock }}</span>
+                </span>
+                <span class="mono">{{ p.precio_venta | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="vacio">Sin resultados.</li>
+          }
+        </ul>
+      }
+    }
+
+    @if (carrito().length === 0) {
+      <p class="carrito-vacio">Todavía no hay productos en la venta.</p>
+    } @else {
+      <table class="carrito">
+        <caption class="sr-only">Productos de la venta</caption>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="num hide-sm">Precio</th>
+            <th scope="col" class="num">Cant.</th>
+            <th scope="col" class="num">Subtotal</th>
+            <th scope="col"><span class="sr-only">Quitar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of carrito(); track l.producto.id) {
+            <tr [class.con-error]="erroresLinea()[l.producto.id]">
+              <td>
+                <span class="name">{{ l.producto.nombre }}</span>
+                <span class="mono sku">{{ l.producto.sku }}</span>
+                @if (erroresLinea()[l.producto.id]; as msg) {
+                  <span class="field-error">{{ msg }}</span>
+                }
+              </td>
+              <td class="num mono hide-sm">{{ l.producto.precio_venta | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+              <td class="num">
+                <div class="cantidad">
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="cambiar(l.producto.id, l.cantidad - 1)" [attr.aria-label]="'Quitar uno de ' + l.producto.nombre">−</button>
+                  <input
+                    class="input mono"
+                    type="number"
+                    inputmode="numeric"
+                    [value]="l.cantidad"
+                    (change)="cambiar(l.producto.id, $any($event.target).value)"
+                    [attr.aria-label]="'Cantidad de ' + l.producto.nombre"
+                  />
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="cambiar(l.producto.id, l.cantidad + 1)" [disabled]="l.cantidad >= l.producto.stock" [attr.aria-label]="'Agregar uno de ' + l.producto.nombre">+</button>
+                </div>
+              </td>
+              <td class="num mono">{{ l.producto.precio_venta * l.cantidad | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+              <td class="actions">
+                <button type="button" class="btn btn-sm btn-ghost" (click)="quitarLinea(l.producto.id)" [attr.aria-label]="'Quitar ' + l.producto.nombre">Quitar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <aside class="sheet panel cobro" aria-labelledby="t-cobro">
+    <h2 id="t-cobro" class="panel-title">Cobro</h2>
+
+    <div class="field">
+      <label for="buscar-cliente">Cliente</label>
+      @if (cliente(); as c) {
+        <div class="cliente-elegido">
+          <span>
+            <span class="name">{{ c.nombre_completo }}</span>
+            <span class="mono sku">{{ c.cedula }}</span>
+          </span>
+          <button type="button" class="btn btn-sm btn-ghost" (click)="cliente.set(null)">Cambiar</button>
+        </div>
+      } @else {
+        <input
+          id="buscar-cliente"
+          class="input"
+          type="search"
+          autocomplete="off"
+          placeholder="Nombre o cédula"
+          [value]="textoCliente()"
+          (input)="onBuscarCliente($any($event.target).value)"
+        />
+        @if (textoCliente().trim() && clientes.value(); as lista) {
+          <ul class="resultados" aria-label="Clientes encontrados">
+            @for (c of lista; track c.id) {
+              <li>
+                <button type="button" class="resultado" (click)="elegirCliente(c)">
+                  <span class="name">{{ c.nombre_completo }}</span>
+                  <span class="mono sku">{{ c.cedula }}</span>
+                </button>
+              </li>
+            } @empty {
+              <li class="vacio">No hay clientes con ese dato.</li>
+            }
+          </ul>
+        }
+      }
+    </div>
+
+    <fieldset class="field metodos">
+      <legend>Forma de pago</legend>
+      <div class="opciones">
+        @for (m of metodos; track m) {
+          <label class="opcion" [class.is-on]="metodo() === m">
+            <input type="radio" name="metodo" [value]="m" [checked]="metodo() === m" (change)="metodo.set(m)" />
+            {{ m }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="notas">Notas <span class="opcional">(opcional)</span></label>
+      <input id="notas" class="input" maxlength="255" [value]="notas()" (input)="notas.set($any($event.target).value)" />
+    </div>
+
+    <dl class="totales">
+      <div><dt>Subtotal</dt><dd class="mono">{{ resumen().subtotal | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+      <div><dt>IVA 13%</dt><dd class="mono">{{ resumen().iva | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+      <div class="total"><dt>Total</dt><dd class="mono">{{ resumen().total | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+    </dl>
+
+    @if (error(); as message) {
+      <p class="notice notice-error" role="alert">{{ message }}</p>
+    }
+
+    <button type="button" class="btn btn-primary cobrar" [disabled]="!puedeCobrar()" (click)="cobrar()">
+      {{ guardando() ? 'Guardando…' : 'Registrar venta' }}
+    </button>
+    @if (!cliente() && carrito().length > 0) {
+      <p class="hint">Falta elegir el cliente.</p>
+    }
+  </aside>
+</div>

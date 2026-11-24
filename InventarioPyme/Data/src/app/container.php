@@ -6,7 +6,13 @@ use App\Middleware\AuthMiddleware;
 use App\Middleware\CorsMiddleware;
 use App\Repositories\CategoriaRepository;
 use App\Repositories\ClienteRepository;
+use App\Repositories\MovimientoRepository;
+use App\Repositories\MovimientoRepositoryInterface;
 use App\Repositories\ProductoRepository;
+use App\Repositories\ReporteRepository;
+use App\Repositories\ReporteRepositoryInterface;
+use App\Repositories\VentaRepository;
+use App\Repositories\VentaRepositoryInterface;
 use App\Repositories\ProveedorRepository;
 use App\Repositories\UsuarioRepository;
 use App\Repositories\UsuarioRepositoryInterface;
@@ -50,18 +56,21 @@ return [
 
     ResponseFactoryInterface::class => autowire(ResponseFactory::class),
 
-    JwtService::class => static fn (ContainerInterface $c): JwtService =>
+    JwtService::class => static fn(ContainerInterface $c): JwtService =>
         new JwtService(Env::get('JWT_SECRET'), $c->get('settings')['jwt_ttl']),
 
     AuthMiddleware::class => autowire(),
 
-    CorsMiddleware::class => static fn (ContainerInterface $c): CorsMiddleware =>
+    CorsMiddleware::class => static fn(ContainerInterface $c): CorsMiddleware =>
         new CorsMiddleware($c->get('settings')['cors_origins'], $c->get(ResponseFactoryInterface::class)),
 
-    // servicios con su repositorio
+        // servicios con su repositorio
     UsuarioRepositoryInterface::class => get(UsuarioRepository::class),
     CategoriaService::class => autowire()->constructor(get(CategoriaRepository::class)),
     ProveedorService::class => autowire()->constructor(get(ProveedorRepository::class)),
     ClienteService::class => autowire()->constructor(get(ClienteRepository::class)),
     ProductoService::class => autowire()->constructor(get(ProductoRepository::class)),
+    MovimientoRepositoryInterface::class => get(MovimientoRepository::class),
+    VentaRepositoryInterface::class => get(VentaRepository::class),
+    ReporteRepositoryInterface::class => get(ReporteRepository::class),
 ];

@@ -10,6 +10,10 @@
       </span>
     </a>
 
+    @if (puedeVender()) {
+      <a routerLink="/ventas/nueva" class="vender">+ <span class="vender-largo">Nueva venta</span><span class="vender-corto">Venta</span></a>
+    }
+
     <nav aria-label="Secciones" class="nav">
       @for (item of nav(); track item.path) {
         <a

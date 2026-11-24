@@ -66,6 +66,7 @@ services:
       - ./Data/src:/var/www/html/src
       - ./Data/public:/var/www/html/public
       - ./Data/tests:/var/www/html/tests
+      - ./Data/phpunit.xml:/var/www/html/phpunit.xml
     secrets:
       - db_password
     depends_on:

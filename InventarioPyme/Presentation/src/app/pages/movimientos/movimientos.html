@@ -1,0 +1,196 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Inventario</span>
+    <h1>Movimientos</h1>
+  </div>
+</header>
+
+<div class="layout">
+  <section class="sheet panel" aria-labelledby="t-producto">
+    <h2 id="t-producto" class="panel-title">Producto</h2>
+
+    <div class="field">
+      <label for="buscar">{{ productoId() ? 'Cambiar producto' : 'Buscar producto' }}</label>
+      <input
+        id="buscar"
+        class="input"
+        type="search"
+        autocomplete="off"
+        placeholder="Nombre, SKU o código de barras"
+        [value]="texto()"
+        (input)="onBuscar($any($event.target).value)"
+      />
+    </div>
+
+    @if (texto().trim() && resultados.value(); as lista) {
+      <ul class="resultados" aria-label="Productos encontrados">
+        @for (p of lista.items; track p.id) {
+          <li>
+            <button type="button" class="resultado" (click)="elegir(p)">
+              <span>
+                <span class="name">{{ p.nombre }}</span>
+                <span class="mono sku">{{ p.sku }}</span>
+              </span>
+              <span class="mono">{{ p.stock }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="vacio">Sin resultados.</li>
+        }
+      </ul>
+    }
+
+    @if (seleccionado.value(); as p) {
+      <div class="elegido">
+        <div>
+          <span class="name">{{ p.nombre }}</span>
+          <span class="mono sku">{{ p.sku }}</span>
+        </div>
+        <div class="stock">
+          <span class="eyebrow">Stock</span>
+          <strong class="mono" [class.bajo]="p.stock <= p.stock_minimo">{{ p.stock }}</strong>
+          <span class="mono sku">mínimo {{ p.stock_minimo }}</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost ver-todos" (click)="setQuery({ producto: null, page: null })">Ver movimientos de todos los productos</button>
+
+      @if (puedeRegistrar()) {
+        <form class="registro" (submit)="registrar($event)" novalidate>
+          <fieldset class="tipos">
+            <legend>Tipo de movimiento</legend>
+            <div class="opciones">
+              @for (t of tipos; track t) {
+                <label class="opcion" [class.is-on]="form().tipo === t">
+                  <input type="radio" name="tipo" [value]="t" [checked]="form().tipo === t" (change)="setForm('tipo', t)" />
+                  {{ t }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="cantidad">Cantidad</label>
+            <input
+              id="cantidad"
+              class="input mono"
+              type="number"
+              inputmode="numeric"
+              [value]="form().cantidad"
+              (input)="setForm('cantidad', $any($event.target).value)"
+              [attr.aria-invalid]="!!errorCantidad()"
+              aria-describedby="cantidad-hint cantidad-error"
+            />
+            <span id="cantidad-hint" class="hint">
+              @switch (form().tipo) {
+                @case ('Entrada') { Lo que llegó, por ejemplo una compra al proveedor. }
+                @case ('Salida') { Lo que sale sin ser venta, por ejemplo una muestra. }
+                @case ('Ajuste') { Corrección del conteo. Use negativo para restar. }
+              }
+            </span>
+            @if (errorCantidad(); as msg) {
+              <span id="cantidad-error" class="field-error" role="alert">{{ msg }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="motivo">Motivo <span class="opcional">(opcional)</span></label>
+            <input id="motivo" class="input" maxlength="255" [value]="form().motivo" (input)="setForm('motivo', $any($event.target).value)" />
+          </div>
+
+          @if (errorForm(); as msg) {
+            <p class="notice notice-error" role="alert">{{ msg }}</p>
+          }
+          @if (ok(); as msg) {
+            <p class="notice notice-ok" role="status">{{ msg }}</p>
+          }
+
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Registrar' }}
+          </button>
+        </form>
+      }
+    } @else if (!productoId()) {
+      <p class="ayuda">Elija un producto para ver su kardex{{ puedeRegistrar() ? ' o registrar una entrada o salida' : '' }}.</p>
+    }
+  </section>
+
+  <section aria-labelledby="t-kardex">
+    <div class="kardex-head">
+      <h2 id="t-kardex" class="panel-title">{{ productoId() ? 'Kardex del producto' : 'Últimos movimientos' }}</h2>
+      <div class="filtro-tipo" role="group" aria-label="Filtrar por tipo">
+        <button type="button" class="btn btn-sm chip" [class.is-on]="!tipo()" (click)="setQuery({ tipo: null, page: null })">Todos</button>
+        @for (t of tipos; track t) {
+          <button type="button" class="btn btn-sm chip" [class.is-on]="tipo() === t" (click)="setQuery({ tipo: t, page: null })">{{ t }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="sheet" [attr.aria-busy]="movimientos.isLoading()">
+      @if (loadError(); as message) {
+        <div class="state">
+          <p class="notice notice-error" role="alert">{{ message }}</p>
+          <button type="button" class="btn" (click)="movimientos.reload()">Reintentar</button>
+        </div>
+      } @else if (!movimientos.isLoading() && rows().length === 0) {
+        <div class="state"><p class="state-title">No hay movimientos.</p></div>
+      } @else {
+        <table>
+          <caption class="sr-only">Movimientos de inventario</caption>
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              @if (!productoId()) { <th scope="col">Producto</th> }
+              <th scope="col">Tipo</th>
+              <th scope="col" class="num">Cantidad</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col" class="hide-sm">Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of rows(); track m.id) {
+              <tr>
+                <td class="mono fecha">{{ m.fecha | date: 'dd/MM/yy HH:mm' }}</td>
+                @if (!productoId()) {
+                  <td>
+                    <button type="button" class="link-producto" (click)="setQuery({ producto: m.producto_id, page: null })">
+                      {{ m.producto?.nombre }}
+                    </button>
+                    <span class="mono sku">{{ m.producto?.sku }}</span>
+                  </td>
+                }
+                <td><span class="tipo tipo-{{ m.tipo.toLowerCase() }}">{{ m.tipo }}</span></td>
+                <td class="num mono cant" [class.resta]="m.tipo === 'Salida' || m.cantidad < 0">{{ signo(m.tipo, m.cantidad) }}</td>
+                <td class="num mono">{{ m.stock_resultante }}</td>
+                <td class="hide-sm detalle">
+                  @if (m.venta_id) {
+                    <a [routerLink]="['/ventas', m.venta_id]">{{ m.motivo ?? 'Venta #' + m.venta_id }}</a>
+                  } @else {
+                    {{ m.motivo ?? '—' }}
+                  }
+                  <span class="sku">{{ m.usuario?.nombre_completo }}</span>
+                </td>
+              </tr>
+            } @empty {
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <tr class="skeleton" aria-hidden="true"><td colspan="6"><span></span></td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    @if (meta(); as m) {
+      @if (m.pages > 1) {
+        <nav class="pager" aria-label="Paginación">
+          <p class="mono">{{ m.total }} movimientos</p>
+          <div class="pager-buttons">
+            <button type="button" class="btn btn-sm" [disabled]="m.page <= 1" (click)="setQuery({ page: m.page - 1 })">← Anterior</button>
+            <span class="mono page-num">{{ m.page }} / {{ m.pages }}</span>
+            <button type="button" class="btn btn-sm" [disabled]="m.page >= m.pages" (click)="setQuery({ page: m.page + 1 })">Siguiente →</button>
+          </div>
+        </nav>
+      }
+    }
+  </section>
+</div>

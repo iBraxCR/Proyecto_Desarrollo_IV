@@ -38,3 +38,45 @@ Content-Type: application/json
 ### Clientes de Cartago
 GET {{host}}/clientes?provincia=Cartago
 Authorization: Bearer {{token}}
+
+### Nueva venta (baja stock y escribe el kardex)
+# @name venta
+POST {{host}}/ventas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cliente_id": 1, "metodo_pago": "SINPE",
+  "productos": [{ "producto_id": 1, "cantidad": 2 }, { "producto_id": 4, "cantidad": 1 }]
+}
+
+### Ver la venta
+GET {{host}}/ventas/{{venta.response.body.data.id}}
+Authorization: Bearer {{token}}
+
+### Anular la venta (devuelve el stock)
+POST {{host}}/ventas/{{venta.response.body.data.id}}/anular
+Authorization: Bearer {{token}}
+
+### Ventas pagadas de noviembre
+GET {{host}}/ventas?estado=Pagada&desde=2026-11-01&hasta=2026-11-30
+Authorization: Bearer {{token}}
+
+### Entrada de mercadería
+POST {{host}}/movimientos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "producto_id": 1, "tipo": "Entrada", "cantidad": 10, "motivo": "Compra a proveedor" }
+
+### Kardex de un producto
+GET {{host}}/movimientos?producto_id=1
+Authorization: Bearer {{token}}
+
+### Ventas por mes
+GET {{host}}/reportes/ventas?desde=2026-06-01&hasta=2026-11-30&agrupar=mes
+Authorization: Bearer {{token}}
+
+### Más vendidos
+GET {{host}}/reportes/mas-vendidos?limite=5
+Authorization: Bearer {{token}}

@@ -4,9 +4,12 @@ declare(strict_types=1);
 use App\Controllers\AuthController;
 use App\Controllers\CategoriaController;
 use App\Controllers\ClienteController;
+use App\Controllers\MovimientoController;
 use App\Controllers\ProductoController;
 use App\Controllers\ProveedorController;
+use App\Controllers\ReporteController;
 use App\Controllers\UsuarioController;
+use App\Controllers\VentaController;
 use App\Core\ApiResponse;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
@@ -45,6 +48,20 @@ return static function (App $app): void {
             crudRoutes($private, '/proveedores', ProveedorController::class, ['Admin', 'Bodega']);
             crudRoutes($private, '/productos', ProductoController::class, ['Admin', 'Bodega']);
             crudRoutes($private, '/clientes', ClienteController::class, ['Admin', 'Vendedor']);
+
+            $vender = RoleMiddleware::only('Admin', 'Vendedor');
+            $private->get('/ventas', [VentaController::class, 'index']);
+            $private->get('/ventas/{id:[0-9]+}', [VentaController::class, 'show']);
+            $private->post('/ventas', [VentaController::class, 'store'])->add($vender);
+            $private->post('/ventas/{id:[0-9]+}/anular', [VentaController::class, 'anular'])->add($vender);
+
+            $private->get('/movimientos', [MovimientoController::class, 'index']);
+            $private->post('/movimientos', [MovimientoController::class, 'store'])
+                ->add(RoleMiddleware::only('Admin', 'Bodega'));
+
+            $private->get('/reportes/resumen', [ReporteController::class, 'resumen']);
+            $private->get('/reportes/ventas', [ReporteController::class, 'ventas']);
+            $private->get('/reportes/mas-vendidos', [ReporteController::class, 'masVendidos']);
 
             $private->group('', function (RouteCollectorProxy $admin): void {
                 $admin->get('/roles', [UsuarioController::class, 'roles']);

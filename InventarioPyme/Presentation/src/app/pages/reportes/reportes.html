@@ -1,0 +1,186 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Reportes</span>
+    <h1>Ventas</h1>
+  </div>
+</header>
+
+<section class="filtros" aria-label="Rango de fechas">
+  <div class="atajos" role="group" aria-label="Rangos rápidos">
+    @for (a of atajos; track a.dias) {
+      <button type="button" class="btn btn-sm chip" [class.is-on]="esAtajo(a.dias)" (click)="usarAtajo(a.dias)">{{ a.label }}</button>
+    }
+  </div>
+  <div class="fechas">
+    <div class="field">
+      <label for="desde">Desde</label>
+      <input id="desde" class="input" type="date" [value]="rango().desde" [max]="rango().hasta" (change)="cambiarFecha('desde', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="hasta">Hasta</label>
+      <input id="hasta" class="input" type="date" [value]="rango().hasta" [min]="rango().desde" (change)="cambiarFecha('hasta', $any($event.target).value)" />
+    </div>
+  </div>
+</section>
+
+<!-- Ventas por periodo -->
+<section class="sheet reporte" aria-labelledby="t-ventas" [attr.aria-busy]="ventas.isLoading()">
+  <header class="reporte-head">
+    <div>
+      <h2 id="t-ventas">Ventas por período</h2>
+      @if (ventas.value(); as r) {
+        <p class="sub mono">{{ r.desde | date: 'd MMM y' }} – {{ r.hasta | date: 'd MMM y' }}</p>
+      }
+    </div>
+    <div class="controles">
+      <div class="segmento" role="group" aria-label="Agrupar por">
+        @for (g of agrupaciones; track g.valor) {
+          <button type="button" class="seg" [class.is-on]="agrupar() === g.valor" [attr.aria-pressed]="agrupar() === g.valor" (click)="agrupar.set(g.valor)">{{ g.label }}</button>
+        }
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" (click)="verTablaVentas.set(!verTablaVentas())">{{ verTablaVentas() ? 'Ver gráfico' : 'Ver tabla' }}</button>
+      <button type="button" class="btn btn-sm" [disabled]="!ventas.value()" (click)="exportarVentas()">Exportar CSV</button>
+    </div>
+  </header>
+
+  @if (errorVentas(); as msg) {
+    <p class="notice notice-error" role="alert">{{ msg }}</p>
+  } @else if (ventas.value(); as r) {
+    <dl class="cifras">
+      <div class="cifra-principal"><dt>Total vendido</dt><dd class="mono">{{ r.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+      <div><dt>Ventas</dt><dd class="mono">{{ r.ventas }}</dd></div>
+      <div><dt>Promedio por venta</dt><dd class="mono">{{ promedio() | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+    </dl>
+
+    @if (verTablaVentas()) {
+      <div class="tabla-scroll">
+        <table>
+          <caption class="sr-only">Ventas por período</caption>
+          <thead><tr><th scope="col">Período</th><th scope="col" class="num">Ventas</th><th scope="col" class="num">Total</th></tr></thead>
+          <tbody>
+            @for (p of puntos(); track p.periodo) {
+              <tr>
+                <td class="mono">{{ aFecha(p.periodo) | date: (agrupar() === 'mes' ? 'MMMM y' : 'EEE d MMM y') }}</td>
+                <td class="num mono">{{ p.ventas }}</td>
+                <td class="num mono">{{ p.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (r.ventas === 0) {
+      <p class="sin-datos">No hubo ventas en este rango.</p>
+    } @else {
+      <div class="columnas" role="group" [attr.aria-label]="'Gráfico de ventas por ' + agrupar() + '. Use la vista de tabla para leer todos los valores.'">
+        <div class="eje-y" aria-hidden="true">
+          @for (m of ejeVentas().marcas; track m) {
+            <span [style.bottom.%]="(m / ejeVentas().tope) * 100">{{ compacto(m) }}</span>
+          }
+        </div>
+        <div class="plot">
+          @for (m of ejeVentas().marcas; track m) {
+            <span class="guia" [class.base]="m === 0" [style.bottom.%]="(m / ejeVentas().tope) * 100" aria-hidden="true"></span>
+          }
+          <div class="cols" (mouseleave)="activo.set(null)">
+            @for (p of puntos(); track p.periodo; let i = $index) {
+              <div
+                class="col"
+                tabindex="0"
+                [class.is-on]="activo() === i"
+                (mouseenter)="activo.set(i)"
+                (focus)="activo.set(i)"
+                (blur)="activo.set(null)"
+                [attr.aria-label]="(aFecha(p.periodo) | date: 'd MMM y') + ': ' + (p.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0') + ', ' + p.ventas + ' ventas'"
+              >
+                <span class="barra" [style.height.%]="(p.total / ejeVentas().tope) * 100"></span>
+                @if (activo() === i) {
+                  <span class="tooltip" [class.izq]="i > puntos().length / 2" role="presentation">
+                    <span class="tt-fecha">{{ aFecha(p.periodo) | date: (agrupar() === 'mes' ? 'MMMM y' : agrupar() === 'semana' ? "'Semana del' d MMM" : 'EEE d MMM') }}</span>
+                    <strong class="mono">{{ p.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</strong>
+                    <span>{{ p.ventas }} {{ p.ventas === 1 ? 'venta' : 'ventas' }}</span>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        <div class="eje-x" aria-hidden="true">
+          @for (p of puntos(); track p.periodo; let i = $index) {
+            <span>{{ i % cadaCuanto() === 0 ? (aFecha(p.periodo) | date: formatoPeriodo()) : '' }}</span>
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="cargando" aria-hidden="true"></div>
+  }
+</section>
+
+<!-- Productos mas vendidos -->
+<section class="sheet reporte" aria-labelledby="t-top" [attr.aria-busy]="top.isLoading()">
+  <header class="reporte-head">
+    <div>
+      <h2 id="t-top">Productos más vendidos</h2>
+      <p class="sub">Unidades vendidas en el mismo rango, sin contar ventas anuladas.</p>
+    </div>
+    <div class="controles">
+      <button type="button" class="btn btn-sm btn-ghost" (click)="verTablaTop.set(!verTablaTop())">{{ verTablaTop() ? 'Ver gráfico' : 'Ver tabla' }}</button>
+      <button type="button" class="btn btn-sm" [disabled]="!top.value()?.filas?.length" (click)="exportarTop()">Exportar CSV</button>
+    </div>
+  </header>
+
+  @if (errorTop(); as msg) {
+    <p class="notice notice-error" role="alert">{{ msg }}</p>
+  } @else if (top.value(); as r) {
+    @if (r.filas.length === 0) {
+      <p class="sin-datos">No hubo ventas en este rango.</p>
+    } @else if (verTablaTop()) {
+      <div class="tabla-scroll">
+        <table>
+          <caption class="sr-only">Productos más vendidos</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Producto</th><th scope="col" class="num">Unidades</th><th scope="col" class="num">Total</th></tr></thead>
+          <tbody>
+            @for (f of r.filas; track f.id; let i = $index) {
+              <tr>
+                <td class="mono">{{ i + 1 }}</td>
+                <td><span class="name">{{ f.nombre }}</span><span class="mono sku">{{ f.sku }}</span></td>
+                <td class="num mono">{{ f.unidades }}</td>
+                <td class="num mono">{{ f.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <ol class="top" (mouseleave)="activoTop.set(null)">
+        @for (f of r.filas; track f.id; let i = $index) {
+          <li
+            tabindex="0"
+            [class.is-on]="activoTop() === i"
+            (mouseenter)="activoTop.set(i)"
+            (focus)="activoTop.set(i)"
+            (blur)="activoTop.set(null)"
+            [attr.aria-label]="(i + 1) + '. ' + f.nombre + ': ' + f.unidades + ' unidades, ' + (f.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0')"
+          >
+            <span class="top-nombre">
+              <span class="name">{{ f.nombre }}</span>
+              <span class="mono sku">{{ f.sku }}</span>
+            </span>
+            <span class="top-pista" aria-hidden="true">
+              <span class="top-barra" [style.width.%]="(f.unidades / maxTop()) * 100"></span>
+            </span>
+            <span class="top-valor mono" aria-hidden="true">{{ f.unidades | number }}</span>
+            @if (activoTop() === i) {
+              <span class="tooltip tooltip-top" role="presentation">
+                <strong class="mono">{{ f.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</strong>
+                <span>{{ f.unidades }} unidades</span>
+              </span>
+            }
+          </li>
+        }
+      </ol>
+    }
+  } @else {
+    <div class="cargando" aria-hidden="true"></div>
+  }
+</section>

@@ -52,12 +52,15 @@ Usuarios de prueba:
 - Bodega: `bodega@pyme.cr` / `Bodega123!`
 
 Ojo: los scripts de la base solo corren la primera vez. Si se cambia algo en `db_dump/` hay que
-borrar el volumen con `docker-compose down -v` y volver a levantar.
+borrar el volumen con `docker-compose down -v` y volver a levantar. `03_mas_ventas.sql` mete unas 85 ventas
+de junio a noviembre para que los reportes tengan algo que mostrar.
 
 ## Pruebas
 
 ```bash
 docker exec inventario_api vendor/bin/phpunit --testdox
+# solo la prueba contra la base real (hace rollback al final, no deja datos)
+docker exec inventario_api vendor/bin/phpunit --testsuite Integration
 cd Presentation && npm test -- --watch=false
 ```
 
@@ -75,6 +78,9 @@ Queda en http://localhost:4200 y las llamadas a `/api` se mandan a `localhost:80
 
 - Productos, categorías y proveedores: todos pueden ver, solo Admin y Bodega pueden modificar.
 - Clientes: todos pueden ver, solo Admin y Vendedor pueden modificar.
+- Ventas: todos pueden ver, solo Admin y Vendedor pueden vender o anular.
+- Movimientos de inventario: todos ven el kardex, solo Admin y Bodega registran entradas, salidas y ajustes.
+- Reportes: todos.
 - Usuarios: solo Admin.
 
 Lo que falta está en [pendientes.md](pendientes.md).

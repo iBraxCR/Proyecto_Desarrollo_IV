@@ -35,6 +35,32 @@ export const routes: Routes = [
         canMatch: [roleGuard('Admin', 'Bodega')],
         loadComponent: () => import('./pages/productos/producto-form').then((m) => m.ProductoFormPage),
       },
+      {
+        path: 'ventas',
+        title: 'Ventas · Inventario PYME',
+        loadComponent: () => import('./pages/ventas/ventas-list').then((m) => m.VentasListPage),
+      },
+      {
+        path: 'ventas/nueva',
+        title: 'Nueva venta · Inventario PYME',
+        canMatch: [roleGuard('Admin', 'Vendedor')],
+        loadComponent: () => import('./pages/ventas/venta-nueva').then((m) => m.VentaNuevaPage),
+      },
+      {
+        path: 'ventas/:id',
+        title: 'Detalle de venta · Inventario PYME',
+        loadComponent: () => import('./pages/ventas/venta-detalle').then((m) => m.VentaDetallePage),
+      },
+      {
+        path: 'movimientos',
+        title: 'Movimientos · Inventario PYME',
+        loadComponent: () => import('./pages/movimientos/movimientos').then((m) => m.MovimientosPage),
+      },
+      {
+        path: 'reportes',
+        title: 'Reportes · Inventario PYME',
+        loadComponent: () => import('./pages/reportes/reportes').then((m) => m.ReportesPage),
+      },
     ],
   },
   {

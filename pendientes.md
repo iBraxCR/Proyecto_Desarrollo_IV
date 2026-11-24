@@ -1,11 +1,8 @@
 # Pendientes
 
-Entrega el 02/12/2026. Última revisión: 14/11/2026.
+Entrega el 02/12/2026. Última revisión: 23/11/2026.
 
-Cada uno se encarga de su módulo completo (base de datos, API, web y pruebas) para que en la defensa
-pueda explicar todo lo que hizo. Joschua ya montó la base del proyecto, por eso le toca menos.
-
-## Lo que ya está (Joschua)
+## Lo que ya está
 
 - [x] Docker con base de datos, API, web y phpMyAdmin
 - [x] Tablas, llaves foráneas y datos de prueba
@@ -16,35 +13,36 @@ pueda explicar todo lo que hizo. Joschua ya montó la base del proyecto, por eso
 
 ---
 
-## Yeremi: ventas y movimientos de inventario
+## Ventas y movimientos de inventario
 
 Base de datos
-- [ ] Transacción o procedimiento para registrar una venta (que baje el stock, guarde el kardex y los totales al mismo tiempo)
-- [ ] Que no se pueda vender si no hay stock suficiente
-- [ ] Meter más ventas de prueba para que los reportes tengan datos
+- [x] Transacción para registrar una venta: baja el stock, guarda el kardex y los totales al mismo tiempo (se hace en `VentaService` con `lockForUpdate`, si algo falla no queda nada a medias)
+- [x] Que no se pueda vender si no hay stock suficiente
+- [x] Más ventas de prueba para los reportes (`db_dump/03_mas_ventas.sql`, junio a noviembre)
 
 API
-- [ ] Ventas: crear con varios productos, listar, ver detalle y anular. Al crear revisar stock, rebajar inventario y calcular IVA
-- [ ] Movimientos de inventario: entradas, salidas y ajustes, y el historial de cada producto
-- [ ] Pruebas de VentaService y MovimientoService
-- [ ] Una prueba contra la base real de crear venta
+- [x] Ventas: crear con varios productos, listar, ver detalle y anular. Al crear revisar stock, rebajar inventario y calcular IVA
+- [x] Movimientos de inventario: entradas, salidas y ajustes, y el historial de cada producto
+- [x] Pruebas de VentaService y MovimientoService
+- [x] Una prueba contra la base real de crear venta
 
 Web
-- [ ] Pantalla de venta: buscar producto o escanear código, carrito, cliente y forma de pago
-- [ ] Historial de ventas con detalle
-- [ ] Registrar entrada o salida y ver el kardex de un producto
-- [ ] Agregar datos de ventas en la pantalla de inicio
+- [x] Pantalla de venta: buscar producto o escanear código, carrito, cliente y forma de pago
+- [x] Historial de ventas con detalle
+- [x] Registrar entrada o salida y ver el kardex de un producto
+- [x] Agregar datos de ventas en la pantalla de inicio
 
 Reportes
-- [ ] Ventas por día, semana o mes (gráfico y exportar)
-- [ ] Productos más vendidos (gráfico y exportar)
+- [x] Ventas por día, semana o mes (gráfico y exportar)
+- [x] Productos más vendidos (gráfico y exportar)
 
-## Jahiem: envíos y app móvil
+## Envíos y app móvil
 
 API
 - [ ] Envíos: CRUD y cambio de estado (Pendiente, En tránsito, Entregado, Devuelto), número de guía y fechas
 - [ ] Endpoint para subir la foto de entrega
 - [ ] Pruebas de EnvioService
+- [ ] Agregar los endpoints de envíos a Swagger
 
 Web
 - [ ] Envíos: lista por estado, detalle y cambiar estado
@@ -60,30 +58,27 @@ App móvil
 Reportes
 - [ ] Envíos por estado y por provincia (gráfico y exportar)
 
-## Joschua
+## Lo demás
 
-- [ ] Crear el repositorio en Git y darles acceso
+- [ ] Crear el repositorio en Git
 - [ ] Pantallas de usuarios (solo Admin) y categorías
 - [ ] Reporte de stock bajo y valor del inventario por categoría
 - [ ] Limitar intentos de login y que cada usuario pueda cambiar su contraseña
 - [ ] Subirlo a un servidor (Railway, Render, un VPS...)
 - [ ] HTTPS en el servidor
 - [ ] Configuración de producción: claves nuevas, `CORS_ORIGINS` con el dominio real
-- [ ] Revisar y unir el trabajo de los demás antes de la entrega
 
-## Entre los tres
+## Entrega
 
-- [ ] Cada uno actualiza Swagger con sus endpoints
-- [ ] Documento técnico: cada uno escribe la parte de su módulo (Joschua hace introducción, arquitectura, modelo E-R e instalación)
+- [ ] Documento técnico: introducción, arquitectura, modelo E-R, instalación y una parte por módulo
 - [ ] Manual de usuario con capturas de cada módulo
-- [ ] Video de 10 a 15 minutos (cada uno presenta su parte)
-- [ ] Todos hacen commits de su propio trabajo
+- [ ] Video de 10 a 15 minutos
 - [ ] Preparar la defensa
 
 ## Fechas
 
-1. **16/11**: repo creado y cada uno con su rama
-2. **23/11**: ventas, kardex y envíos funcionando en la API y la web
+1. **23/11**: ventas y kardex funcionando en la API y la web ✔
+2. **26/11**: envíos en la API y la web
 3. **28/11**: reportes, app móvil y pantallas que faltan
 4. **30/11**: subido a la nube, documento y manual
 5. **01/12**: grabar el video

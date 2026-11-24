@@ -1,8 +1,9 @@
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService, toApiError } from '../../core/api.service';
 import { Categoria, Producto } from '../../core/models';
+import { ReportesService } from '../reportes/reportes.service';
 
 interface Resumen {
   productos: number;
@@ -14,13 +15,14 @@ interface Resumen {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, CurrencyPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPage {
   private readonly api = inject(ApiService);
+  private readonly reportes = inject(ReportesService);
   protected readonly today = new Date();
 
   protected readonly resumen = resource({
@@ -39,6 +41,11 @@ export class DashboardPage {
         categorias: categorias.items,
       };
     },
+  });
+
+  // va aparte para que si falla no tumbe el resto del inicio
+  protected readonly ventas = resource({
+    loader: () => this.reportes.resumen(),
   });
 
   protected readonly error = computed(() => {

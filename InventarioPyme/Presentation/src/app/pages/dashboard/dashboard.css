@@ -45,6 +45,25 @@
 .kpi-hero strong { font-size: clamp(3rem, 2rem + 3vw, 4.5rem); color: var(--signal); }
 .kpi-note { font-size: var(--text-sm); color: var(--rail-mute); }
 
+/* ventas */
+.ventas {
+  margin-bottom: 1.5rem;
+  padding: 1.2rem 1.5rem 1.4rem;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.ventas-cifras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+}
+.ventas-cifras div { display: grid; gap: 0.3rem; align-content: start; }
+.ventas-cifras dd { margin: 0; }
+.grande { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.grande.tenue { color: var(--ink-3); font-weight: 600; }
+.nota { font-size: var(--text-sm); color: var(--ink-2); }
+
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -141,6 +160,8 @@
 }
 @media (max-width: 560px) {
   .kpis { grid-template-columns: 1fr 1fr; }
+  .ventas { padding: 1rem 0.25rem; }
+  .ventas-cifras { grid-template-columns: 1fr; gap: 1rem; }
   .kpi:nth-child(4) { border-left: 0; }
   .kpi { min-height: 6.5rem; padding: 1rem; }
   .restock li { grid-template-columns: minmax(0, 1fr) 3.5rem; }

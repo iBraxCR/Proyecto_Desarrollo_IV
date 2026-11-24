@@ -21,15 +21,21 @@ security:
 tags:
   - name: Auth
   - name: Productos
-    description: Crear, editar y borrar: Admin y Bodega.
+    description: "Crear, editar y borrar: Admin y Bodega."
   - name: Categorías
-    description: Crear, editar y borrar: Admin y Bodega.
+    description: "Crear, editar y borrar: Admin y Bodega."
   - name: Proveedores
-    description: Crear, editar y borrar: Admin y Bodega.
+    description: "Crear, editar y borrar: Admin y Bodega."
   - name: Clientes
-    description: Crear, editar y borrar: Admin y Vendedor.
+    description: "Crear, editar y borrar: Admin y Vendedor."
   - name: Usuarios
     description: Solo Admin.
+  - name: Ventas
+    description: Crear y anular, Admin y Vendedor. El IVA es 13 %.
+  - name: Movimientos
+    description: Registrar, Admin y Bodega.
+  - name: Reportes
+    description: No cuentan las ventas anuladas.
 
 paths:
   /health:
@@ -202,6 +208,99 @@ paths:
     put: { tags: [Usuarios], summary: Actualizar usuario (password opcional), requestBody: { $ref: '#/components/requestBodies/UsuarioInput' }, responses: { '200': { description: OK }, '409': { description: No puede desactivarse a sí mismo } } }
     delete: { tags: [Usuarios], summary: Eliminar usuario, responses: { '204': { description: Eliminado }, '409': { description: No puede eliminarse a sí mismo } } }
 
+  /ventas:
+    get:
+      tags: [Ventas]
+      summary: Listar ventas
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: search, in: query, description: Número de venta, nombre o cédula del cliente, schema: { type: string } }
+        - { name: estado, in: query, schema: { type: string, enum: [Pendiente, Pagada, Anulada] } }
+        - { name: cliente_id, in: query, schema: { type: integer } }
+        - $ref: '#/components/parameters/desde'
+        - $ref: '#/components/parameters/hasta'
+        - { name: sort, in: query, schema: { type: string, enum: [id, fecha, total] } }
+        - $ref: '#/components/parameters/order'
+      responses: { '200': { $ref: '#/components/responses/Page' } }
+    post:
+      tags: [Ventas]
+      summary: Registrar venta (baja el stock y escribe el kardex en una sola transacción)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaVenta' }
+      responses:
+        '201': { description: Venta creada con su detalle }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: 'Datos inválidos o sin stock. El detalle usa la clave producto_{id} para el producto que falla.', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /ventas/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [Ventas]
+      summary: Obtener venta con cliente, vendedor y detalle
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /ventas/{id}/anular:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post:
+      tags: [Ventas]
+      summary: Anular venta (devuelve los productos al inventario)
+      responses:
+        '200': { description: Venta anulada }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: La venta ya estaba anulada }
+
+  /movimientos:
+    get:
+      tags: [Movimientos]
+      summary: Kardex (historial de movimientos)
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: producto_id, in: query, schema: { type: integer } }
+        - { name: tipo, in: query, schema: { type: string, enum: [Entrada, Salida, Ajuste] } }
+        - $ref: '#/components/parameters/desde'
+        - $ref: '#/components/parameters/hasta'
+      responses: { '200': { $ref: '#/components/responses/Page' } }
+    post:
+      tags: [Movimientos]
+      summary: Registrar entrada, salida o ajuste
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevoMovimiento' }
+      responses:
+        '201': { description: Movimiento creado con el stock resultante }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: Datos inválidos o el stock quedaría negativo }
+
+  /reportes/resumen:
+    get:
+      tags: [Reportes]
+      summary: Ventas de hoy, del mes y del mes anterior
+      responses: { '200': { description: OK } }
+  /reportes/ventas:
+    get:
+      tags: [Reportes]
+      summary: Ventas agrupadas por día, semana o mes
+      description: Sin fechas toma los últimos 30 días. Máximo 731 días. La semana se identifica por su lunes. Los períodos sin ventas no vienen en la respuesta.
+      parameters:
+        - $ref: '#/components/parameters/desde'
+        - $ref: '#/components/parameters/hasta'
+        - { name: agrupar, in: query, schema: { type: string, enum: [dia, semana, mes], default: dia } }
+      responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } }
+  /reportes/mas-vendidos:
+    get:
+      tags: [Reportes]
+      summary: Productos más vendidos por unidades
+      parameters:
+        - $ref: '#/components/parameters/desde'
+        - $ref: '#/components/parameters/hasta'
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } }
+
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -212,6 +311,8 @@ components:
     limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
     search: { name: search, in: query, schema: { type: string } }
     order: { name: order, in: query, schema: { type: string, enum: [asc, desc] } }
+    desde: { name: desde, in: query, schema: { type: string, format: date, example: '2026-11-01' } }
+    hasta: { name: hasta, in: query, schema: { type: string, format: date, example: '2026-11-30' } }
 
   schemas:
     Provincia: { type: string, enum: [San José, Alajuela, Cartago, Heredia, Guanacaste, Puntarenas, Limón] }
@@ -292,6 +393,31 @@ components:
         password: { type: string, minLength: 8, maxLength: 72 }
         rol_id: { type: integer }
         activo: { type: boolean }
+    NuevaVenta:
+      type: object
+      required: [cliente_id, metodo_pago, productos]
+      properties:
+        cliente_id: { type: integer, example: 1 }
+        metodo_pago: { type: string, enum: [Efectivo, Tarjeta, SINPE, Transferencia] }
+        notas: { type: [string, 'null'] }
+        productos:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [producto_id, cantidad]
+            properties:
+              producto_id: { type: integer, example: 1 }
+              cantidad: { type: integer, minimum: 1, maximum: 10000, example: 2 }
+    NuevoMovimiento:
+      type: object
+      required: [producto_id, tipo, cantidad]
+      properties:
+        producto_id: { type: integer, example: 1 }
+        tipo: { type: string, enum: [Entrada, Salida, Ajuste] }
+        cantidad: { type: integer, description: En Ajuste puede ser negativa (nunca 0), example: 5 }
+        motivo: { type: [string, 'null'], example: Compra a proveedor }
 
   requestBodies:
     Producto: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }

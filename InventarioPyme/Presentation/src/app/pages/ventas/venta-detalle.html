@@ -1,0 +1,95 @@
+<a routerLink="/ventas" class="volver no-print">← Historial de ventas</a>
+
+@if (error(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+} @else if (venta.value(); as v) {
+  <header class="head">
+    <div>
+      <span class="eyebrow">Venta</span>
+      <h1>Venta #{{ v.id }}</h1>
+      <p class="sub mono">{{ v.fecha | date: "d 'de' MMMM y, HH:mm" }} · {{ v.usuario?.nombre_completo }}</p>
+    </div>
+    <span class="tag tag-{{ v.estado.toLowerCase() }} estado">{{ v.estado }}</span>
+  </header>
+
+  @if (nueva() && !anuladaAhora() && v.estado !== 'Anulada') {
+    <p class="notice notice-ok no-print" role="status">Venta registrada. El inventario ya se actualizó.</p>
+  }
+  @if (anuladaAhora()) {
+    <p class="notice notice-warn no-print" role="status">Venta anulada. Los productos volvieron al inventario.</p>
+  }
+  @if (errorAccion(); as message) {
+    <p class="notice notice-error no-print" role="alert">{{ message }}</p>
+  }
+
+  <div class="detalle">
+    <section class="sheet" aria-labelledby="t-items">
+      <h2 id="t-items" class="sr-only">Productos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="num">Cant.</th>
+            <th scope="col" class="num hide-sm">Precio</th>
+            <th scope="col" class="num">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of v.detalles ?? []; track d.id) {
+            <tr>
+              <td>
+                <span class="name">{{ d.producto?.nombre }}</span>
+                <span class="mono sku">{{ d.producto?.sku }}</span>
+              </td>
+              <td class="num mono">{{ d.cantidad }}</td>
+              <td class="num mono hide-sm">{{ d.precio_unitario | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</td>
+              <td class="num mono">{{ d.subtotal | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <dl class="totales">
+        <div><dt>Subtotal</dt><dd class="mono">{{ v.subtotal | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+        <div><dt>IVA 13%</dt><dd class="mono">{{ v.impuesto | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+        <div class="total"><dt>Total</dt><dd class="mono">{{ v.total | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+      </dl>
+    </section>
+
+    <aside class="lado">
+      <section class="sheet bloque">
+        <h2 class="eyebrow">Cliente</h2>
+        <p class="name">{{ v.cliente?.nombre_completo }}</p>
+        <p class="mono sku">{{ v.cliente?.cedula }}</p>
+        @if (v.cliente?.telefono) { <p>{{ v.cliente?.telefono }}</p> }
+        @if (v.cliente?.email) { <p>{{ v.cliente?.email }}</p> }
+      </section>
+
+      <section class="sheet bloque">
+        <h2 class="eyebrow">Pago</h2>
+        <p class="name">{{ v.metodo_pago }}</p>
+        @if (v.notas) { <p class="notas">{{ v.notas }}</p> }
+      </section>
+
+      <div class="acciones no-print">
+        <button type="button" class="btn" (click)="imprimir()">Imprimir</button>
+        @if (puedeAnular()) {
+          @if (confirmando()) {
+            <div class="confirmar" role="group" aria-label="Confirmar anulación">
+              <p>Se devuelven los productos al inventario. ¿Anular la venta?</p>
+              <div class="botones">
+                <button type="button" class="btn btn-danger" [disabled]="anulando()" (click)="anular()">
+                  {{ anulando() ? 'Anulando…' : 'Sí, anular' }}
+                </button>
+                <button type="button" class="btn btn-ghost" (click)="confirmando.set(false)">Cancelar</button>
+              </div>
+            </div>
+          } @else {
+            <button type="button" class="btn btn-danger" (click)="confirmando.set(true)">Anular venta</button>
+          }
+        }
+      </div>
+    </aside>
+  </div>
+} @else {
+  <p class="cargando">Cargando venta…</p>
+}

@@ -33,6 +33,36 @@
   </div>
 </section>
 
+@let v = ventas.value();
+
+<section class="ventas" aria-labelledby="ventas-title" [attr.aria-busy]="ventas.isLoading()">
+  <header class="sheet-head">
+    <h2 id="ventas-title">Ventas</h2>
+    <a routerLink="/reportes" class="link">Ver reportes</a>
+  </header>
+  @if (ventas.error()) {
+    <p class="empty">No se pudieron cargar las ventas.</p>
+  } @else {
+    <dl class="ventas-cifras">
+      <div>
+        <dt class="eyebrow">Hoy</dt>
+        <dd class="mono grande">{{ v ? (v.hoy.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0') : '—' }}</dd>
+        <dd class="nota">{{ v?.hoy?.ventas ?? 0 }} {{ v?.hoy?.ventas === 1 ? 'venta' : 'ventas' }}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Este mes</dt>
+        <dd class="mono grande">{{ v ? (v.mes.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0') : '—' }}</dd>
+        <dd class="nota">{{ v?.mes?.ventas ?? 0 }} ventas</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Mes anterior</dt>
+        <dd class="mono grande tenue">{{ v ? (v.mes_anterior.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0') : '—' }}</dd>
+        <dd class="nota">{{ v?.mes_anterior?.ventas ?? 0 }} ventas</dd>
+      </div>
+    </dl>
+  }
+</section>
+
 <div class="columns">
   <section class="sheet" aria-labelledby="reponer-title">
     <header class="sheet-head">
