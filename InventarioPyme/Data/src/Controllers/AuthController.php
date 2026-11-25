@@ -17,12 +17,21 @@ final class AuthController
     public function login(Request $request, Response $response): Response
     {
         $body = $request->getParsedBody();
-        return ApiResponse::ok($response, $this->auth->login(is_array($body) ? $body : []));
+        $ip = (string) ($request->getServerParams()['REMOTE_ADDR'] ?? '');
+        return ApiResponse::ok($response, $this->auth->login(is_array($body) ? $body : [], $ip));
     }
 
     public function me(Request $request, Response $response): Response
     {
         $user = $request->getAttribute('user');
         return ApiResponse::ok($response, $this->auth->profile((int) $user['id']));
+    }
+
+    public function cambiarPassword(Request $request, Response $response): Response
+    {
+        $user = $request->getAttribute('user');
+        $body = $request->getParsedBody();
+        $this->auth->cambiarPassword((int) $user['id'], is_array($body) ? $body : []);
+        return ApiResponse::ok($response, ['mensaje' => 'Contraseña actualizada.']);
     }
 }

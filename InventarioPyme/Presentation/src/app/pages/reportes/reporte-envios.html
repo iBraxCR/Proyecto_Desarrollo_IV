@@ -1,0 +1,76 @@
+<section class="sheet reporte" aria-labelledby="t-envios" [attr.aria-busy]="datos.isLoading()">
+  <header class="reporte-head">
+    <div>
+      <h2 id="t-envios">Envíos por estado y provincia</h2>
+      <p class="sub">Envíos de las ventas hechas entre {{ desde() | date: 'd MMM y' }} y {{ hasta() | date: 'd MMM y' }}.</p>
+    </div>
+    <div class="controles">
+      <button type="button" class="btn btn-sm btn-ghost" (click)="verTabla.set(!verTabla())">{{ verTabla() ? 'Ver gráfico' : 'Ver tabla' }}</button>
+      <button type="button" class="btn btn-sm" [disabled]="!datos.value()?.envios" (click)="exportar()">Exportar CSV</button>
+    </div>
+  </header>
+
+  @if (error(); as msg) {
+    <p class="notice notice-error" role="alert">{{ msg }}</p>
+  } @else if (datos.value(); as r) {
+    @if (r.envios === 0) {
+      <p class="sin-datos">No hubo envíos en este rango.</p>
+    } @else {
+      <dl class="cifras">
+        <div class="cifra-principal"><dt>Envíos</dt><dd class="mono">{{ r.envios }}</dd></div>
+        <div><dt>Costo de envío cobrado</dt><dd class="mono">{{ r.costo | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+      </dl>
+
+      @if (verTabla()) {
+        <div class="dos-columnas">
+          @for (grupo of [{ titulo: 'Por estado', filas: r.por_estado, campo: 'estado' }, { titulo: 'Por provincia', filas: r.por_provincia, campo: 'provincia' }]; track grupo.titulo) {
+            <div class="tabla-scroll">
+              <table>
+                <caption class="sr-only">Envíos, {{ grupo.titulo }}</caption>
+                <thead><tr><th scope="col">{{ grupo.titulo }}</th><th scope="col" class="num">Envíos</th><th scope="col" class="num">Costo</th></tr></thead>
+                <tbody>
+                  @for (f of grupo.filas; track $index) {
+                    <tr>
+                      <td>{{ $any(f)[grupo.campo] }}</td>
+                      <td class="num mono">{{ f.envios }}</td>
+                      <td class="num mono">{{ f.costo | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="dos-columnas">
+          <div>
+            <h3 class="mini-titulo">Por estado</h3>
+            <ol class="top">
+              @for (f of r.por_estado; track f.estado) {
+                <li [attr.aria-label]="f.estado + ': ' + f.envios + ' envíos'">
+                  <span class="top-nombre"><span class="name">{{ f.estado }}</span></span>
+                  <span class="top-pista" aria-hidden="true"><span class="top-barra" [style.width.%]="(f.envios / maxEstado()) * 100"></span></span>
+                  <span class="top-valor mono" aria-hidden="true">{{ f.envios }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+          <div>
+            <h3 class="mini-titulo">Por provincia</h3>
+            <ol class="top">
+              @for (f of r.por_provincia; track f.provincia) {
+                <li [attr.aria-label]="f.provincia + ': ' + f.envios + ' envíos'">
+                  <span class="top-nombre"><span class="name">{{ f.provincia }}</span></span>
+                  <span class="top-pista" aria-hidden="true"><span class="top-barra" [style.width.%]="(f.envios / maxProvincia()) * 100"></span></span>
+                  <span class="top-valor mono" aria-hidden="true">{{ f.envios }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+        </div>
+      }
+    }
+  } @else {
+    <div class="cargando" aria-hidden="true"></div>
+  }
+</section>

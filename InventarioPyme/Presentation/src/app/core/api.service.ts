@@ -36,6 +36,11 @@ export class ApiService {
     return (await this.run(this.http.put<ApiOk<T>>(`${API_BASE}/${path}`, body))).data;
   }
 
+  // archivos protegidos (fotos): se piden con el token y se devuelven como Blob
+  async blob(path: string): Promise<Blob> {
+    return this.run(this.http.get(`${API_BASE}/${path}`, { responseType: 'blob' }));
+  }
+
   async delete(path: string): Promise<void> {
     await this.run(this.http.delete(`${API_BASE}/${path}`));
   }

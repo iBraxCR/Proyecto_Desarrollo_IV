@@ -71,7 +71,22 @@ export interface Categoria extends Ref {
 
 export interface Proveedor extends Ref {
   cedula_juridica: string;
+  contacto?: string | null;
+  telefono?: string | null;
+  email?: string | null;
+  direccion?: string | null;
   activo: boolean;
+}
+
+export type ProveedorInput = Omit<Proveedor, 'id'>;
+export type CategoriaInput = Omit<Categoria, 'id' | 'productos_count'>;
+
+export interface UsuarioInput {
+  nombre_completo: string;
+  email: string;
+  rol_id: number;
+  activo: boolean;
+  password?: string;
 }
 
 export interface ListQuery {
@@ -120,6 +135,7 @@ export interface Venta {
   cliente?: Cliente;
   usuario?: { id: number; nombre_completo: string };
   detalles?: DetalleVenta[];
+  envio?: Pick<Envio, 'id' | 'transportista' | 'numero_guia' | 'estado' | 'foto_url'> | null;
 }
 
 export interface NuevaVenta {
@@ -169,4 +185,62 @@ export interface ReporteMasVendidos {
   desde: string;
   hasta: string;
   filas: { id: number; sku: string; nombre: string; unidades: number; total: number }[];
+}
+
+export interface FilaEnvios {
+  envios: number;
+  costo: number;
+}
+
+export interface ReporteEnvios {
+  desde: string;
+  hasta: string;
+  por_estado: (FilaEnvios & { estado: string })[];
+  por_provincia: (FilaEnvios & { provincia: string })[];
+  envios: number;
+  costo: number;
+}
+
+export interface ReporteInventario {
+  categorias: { categoria: string; productos: number; unidades: number; valor_costo: number; valor_venta: number }[];
+  stock_bajo: { id: number; sku: string; nombre: string; categoria: string; stock: number; stock_minimo: number; faltan: number }[];
+  unidades: number;
+  valor_costo: number;
+  valor_venta: number;
+}
+
+export type Transportista = 'Correos de Costa Rica' | 'Moovin' | 'Mensajero propio' | 'Retiro en tienda';
+export type EstadoEnvio = 'Pendiente' | 'En tránsito' | 'Entregado' | 'Devuelto';
+
+export interface Envio {
+  id: number;
+  venta_id: number;
+  transportista: Transportista;
+  numero_guia: string | null;
+  provincia: string;
+  direccion_entrega: string;
+  costo: number;
+  estado: EstadoEnvio;
+  fecha_envio: string | null;
+  fecha_entrega: string | null;
+  latitud: number | null;
+  longitud: number | null;
+  foto_url: string | null;
+  venta?: Pick<Venta, 'id' | 'cliente_id' | 'fecha' | 'total' | 'estado'> & { cliente?: Cliente };
+}
+
+export interface EnvioInput {
+  venta_id?: number;
+  transportista: Transportista;
+  numero_guia: string | null;
+  provincia: string;
+  direccion_entrega: string;
+  costo: number;
+}
+
+export interface CambioEstado {
+  estado: EstadoEnvio;
+  numero_guia?: string | null;
+  latitud?: number;
+  longitud?: number;
 }

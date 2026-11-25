@@ -1,0 +1,44 @@
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonContent } from '@ionic/angular/standalone';
+import { toApiError } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+
+@Component({
+  selector: 'app-login',
+  imports: [IonContent],
+  templateUrl: './login.html',
+  styleUrl: './login.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly motivo = input<string>();
+
+  protected readonly email = signal('');
+  protected readonly clave = signal('');
+  protected readonly verClave = signal(false);
+  protected readonly entrando = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  protected async entrar(event: Event): Promise<void> {
+    event.preventDefault();
+    if (!this.email().trim() || !this.clave()) {
+      this.error.set('Escriba el correo y la contraseña.');
+      return;
+    }
+
+    this.entrando.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.login(this.email().trim(), this.clave());
+      await this.router.navigateByUrl('/', { replaceUrl: true });
+    } catch (err) {
+      this.error.set(toApiError(err).message);
+    } finally {
+      this.entrando.set(false);
+    }
+  }
+}

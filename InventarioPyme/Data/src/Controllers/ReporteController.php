@@ -24,6 +24,16 @@ final class ReporteController
         return ApiResponse::ok($response, $this->reportes->masVendidos($request->getQueryParams()));
     }
 
+    public function envios(Request $request, Response $response): Response
+    {
+        return ApiResponse::ok($response, $this->reportes->envios($request->getQueryParams()));
+    }
+
+    public function inventario(Request $request, Response $response): Response
+    {
+        return ApiResponse::ok($response, $this->reportes->inventario());
+    }
+
     public function resumen(Request $request, Response $response): Response
     {
         return ApiResponse::ok($response, $this->reportes->resumen());

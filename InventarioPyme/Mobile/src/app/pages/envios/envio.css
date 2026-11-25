@@ -1,0 +1,56 @@
+.cabeza { display: grid; gap: 0.5rem; justify-items: start; margin: 0.25rem 0 1.1rem; }
+.cabeza h1 { font-size: 1.85rem; line-height: 1.05; }
+.sub { color: var(--ink-3); font-size: 0.85rem; }
+
+.destino { display: grid; gap: 0.35rem; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.direccion { font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
+.medio { color: var(--ink-2); font-size: 0.85rem; }
+.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.6rem; }
+.atajos .boton { min-height: 2.75rem; font-size: 0.88rem; }
+
+.aviso { margin-bottom: 1rem; }
+
+.entrega, .hecho { display: grid; gap: 1rem; padding: 1.1rem; margin-bottom: 1rem; }
+
+.paso { display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; }
+.numero {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid var(--rule-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.paso.is-hecho .numero { background: var(--moss); border-color: var(--moss); color: var(--card); }
+.paso-cuerpo { display: grid; gap: 0.45rem; justify-items: start; padding-top: 0.25rem; }
+.paso-cuerpo .boton { min-height: 2.75rem; }
+
+.vista { width: 100%; max-height: 20rem; object-fit: cover; border-radius: var(--radius-sm); background: var(--paper-2); }
+.foto-cargando { height: 12rem; }
+.nota { font-size: 0.82rem; color: var(--ink-3); line-height: 1.4; }
+.centro { text-align: center; padding: 1rem; }
+
+.enlace {
+  justify-self: start;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.enlace.peligro { justify-self: center; color: var(--danger); }
+
+.confirmar { display: grid; gap: 0.7rem; padding: 0.9rem; border-radius: var(--radius-sm); background: var(--danger-wash); font-size: 0.88rem; }
+.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 0; }
+.datos .ancho { grid-column: 1 / -1; }
+.datos dt { font-size: 0.75rem; color: var(--ink-3); }
+.datos dd { margin: 0.15rem 0 0; font-weight: 600; }
+.alto { height: 18rem; }

@@ -3,12 +3,21 @@ import { completar, escala, periodos } from './periodos';
 
 describe('periodos', () => {
   it('genera todos los dias del rango', () => {
-    expect(periodos('2026-02-27', '2026-03-02', 'dia')).toEqual(['2026-02-27', '2026-02-28', '2026-03-01', '2026-03-02']);
+    expect(periodos('2026-02-27', '2026-03-02', 'dia')).toEqual([
+      '2026-02-27',
+      '2026-02-28',
+      '2026-03-01',
+      '2026-03-02',
+    ]);
   });
 
   it('las semanas empiezan en lunes', () => {
     // 2026-11-18 es miercoles
-    expect(periodos('2026-11-18', '2026-11-30', 'semana')).toEqual(['2026-11-16', '2026-11-23', '2026-11-30']);
+    expect(periodos('2026-11-18', '2026-11-30', 'semana')).toEqual([
+      '2026-11-16',
+      '2026-11-23',
+      '2026-11-30',
+    ]);
   });
 
   it('genera los meses aunque el rango empiece a medio mes', () => {

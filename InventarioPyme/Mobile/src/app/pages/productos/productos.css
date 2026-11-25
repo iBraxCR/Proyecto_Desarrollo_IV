@@ -1,0 +1,54 @@
+.filtros { padding-bottom: 0.6rem; }
+.buscador { display: flex; gap: 0.5rem; padding: 0 0.85rem; }
+.buscador .entrada { min-height: 2.9rem; }
+.chip {
+  flex: none;
+  padding: 0 0.9rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+.chip.is-on { background: var(--signal-wash); border-color: var(--signal); color: var(--signal-ink); }
+
+.cuenta { margin: 0.25rem 0 0.75rem; }
+
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.lista.tarjeta { gap: 0; overflow: hidden; }
+.lista.tarjeta li + li { border-top: 1px solid var(--rule); }
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fila:active { background: var(--paper-2); }
+
+.info { flex: 1; min-width: 0; display: grid; gap: 0.2rem; }
+.nombre { font-weight: 700; line-height: 1.25; }
+.sku { font-size: 0.72rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* la raya marca el minimo: a un tercio */
+.barra-stock {
+  position: relative;
+  height: 4px;
+  margin-top: 0.45rem;
+  border-radius: 2px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.lleno { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
+.lleno-ok { background: var(--moss); }
+.lleno-bajo { background: var(--signal); }
+.lleno-agotado { background: var(--danger); }
+.minimo { position: absolute; top: 0; bottom: 0; left: 33.33%; width: 2px; background: var(--card); }
+
+.stock { flex: none; display: grid; justify-items: end; gap: 0.1rem; }
+.cantidad { font-size: 1.35rem; font-weight: 600; line-height: 1; }
+.cantidad-bajo { color: var(--signal-ink); }
+.cantidad-agotado { color: var(--danger); }

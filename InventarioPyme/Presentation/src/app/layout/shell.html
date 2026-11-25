@@ -3,10 +3,8 @@
 <div class="frame">
   <header class="rail">
     <a routerLink="/" class="brand" aria-label="Inventario PYME, ir al inicio">
-      <span class="brand-mark" aria-hidden="true">IP</span>
       <span class="brand-text">
         <strong>Inventario PYME</strong>
-        <span class="mono">IF0009 · UCR</span>
       </span>
     </a>
 
@@ -34,9 +32,10 @@
         <strong>{{ auth.usuario()?.nombre_completo }}</strong>
         <span class="mono">{{ auth.rol() }}</span>
       </span>
-      <button type="button" class="logout" (click)="auth.logout()">
-        Salir
-      </button>
+      <span class="me-links">
+        <a routerLink="/cuenta" class="logout">Mi cuenta</a>
+        <button type="button" class="logout" (click)="auth.logout()">Salir</button>
+      </span>
     </div>
   </header>
 

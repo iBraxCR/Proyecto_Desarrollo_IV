@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 use App\Core\Env;
+use App\Core\FotoStorage;
+use App\Repositories\EnvioRepository;
+use App\Repositories\EnvioRepositoryInterface;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CorsMiddleware;
 use App\Repositories\CategoriaRepository;
@@ -9,6 +12,8 @@ use App\Repositories\ClienteRepository;
 use App\Repositories\MovimientoRepository;
 use App\Repositories\MovimientoRepositoryInterface;
 use App\Repositories\ProductoRepository;
+use App\Repositories\IntentosLoginInterface;
+use App\Repositories\IntentosLoginRepository;
 use App\Repositories\ReporteRepository;
 use App\Repositories\ReporteRepositoryInterface;
 use App\Repositories\VentaRepository;
@@ -64,8 +69,9 @@ return [
     CorsMiddleware::class => static fn(ContainerInterface $c): CorsMiddleware =>
         new CorsMiddleware($c->get('settings')['cors_origins'], $c->get(ResponseFactoryInterface::class)),
 
-        // servicios con su repositorio
+    // servicios con su repositorio
     UsuarioRepositoryInterface::class => get(UsuarioRepository::class),
+    IntentosLoginInterface::class => get(IntentosLoginRepository::class),
     CategoriaService::class => autowire()->constructor(get(CategoriaRepository::class)),
     ProveedorService::class => autowire()->constructor(get(ProveedorRepository::class)),
     ClienteService::class => autowire()->constructor(get(ClienteRepository::class)),
@@ -73,4 +79,7 @@ return [
     MovimientoRepositoryInterface::class => get(MovimientoRepository::class),
     VentaRepositoryInterface::class => get(VentaRepository::class),
     ReporteRepositoryInterface::class => get(ReporteRepository::class),
+    EnvioRepositoryInterface::class => get(EnvioRepository::class),
+    FotoStorage::class => static fn(): FotoStorage =>
+        new FotoStorage(Env::get('FOTOS_DIR', dirname(__DIR__, 2) . '/storage/envios')),
 ];

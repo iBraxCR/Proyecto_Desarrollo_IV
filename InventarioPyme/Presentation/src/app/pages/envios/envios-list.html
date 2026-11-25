@@ -1,0 +1,111 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Logística</span>
+    <h1>Envíos</h1>
+  </div>
+</header>
+
+<nav class="pestanas" aria-label="Filtrar por estado">
+  <button type="button" class="pestana" [class.is-on]="!estado()" [attr.aria-pressed]="!estado()" (click)="setQuery({ estado: null, page: null })">
+    Todos <span class="mono cuenta">{{ conteos.value() ? total() : '·' }}</span>
+  </button>
+  @for (e of estados; track e) {
+    <button type="button" class="pestana" [class.is-on]="estado() === e" [attr.aria-pressed]="estado() === e" (click)="setQuery({ estado: e, page: null })">
+      <span class="punto {{ claseEstado(e) }}" aria-hidden="true"></span>
+      {{ e }} <span class="mono cuenta">{{ conteos.value()?.[e] ?? '·' }}</span>
+    </button>
+  }
+</nav>
+
+<section class="filtros" aria-label="Buscar">
+  <div class="field">
+    <label for="buscar">Buscar</label>
+    <input id="buscar" class="input" type="search" placeholder="Cliente, cédula, número de guía o de venta"
+           [value]="q() ?? ''" (input)="onSearch($any($event.target).value)" />
+  </div>
+  <div class="field">
+    <label for="provincia">Provincia</label>
+    <select id="provincia" class="input" (change)="setQuery({ provincia: $any($event.target).value || null, page: null })">
+      <option value="" [selected]="!provincia()">Todas</option>
+      @for (p of provincias; track p) {
+        <option [value]="p" [selected]="provincia() === p">{{ p }}</option>
+      }
+    </select>
+  </div>
+</section>
+
+<div class="sheet" [attr.aria-busy]="envios.isLoading()">
+  @if (loadError(); as message) {
+    <div class="state">
+      <p class="notice notice-error" role="alert">{{ message }}</p>
+      <button type="button" class="btn" (click)="envios.reload()">Reintentar</button>
+    </div>
+  } @else if (!envios.isLoading() && rows().length === 0) {
+    <div class="state"><p class="state-title">No hay envíos con esos filtros.</p></div>
+  } @else {
+    <table>
+      <caption class="sr-only">Envíos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Envío</th>
+          <th scope="col">Cliente</th>
+          <th scope="col" class="hide-sm">Destino</th>
+          <th scope="col" class="hide-sm">Transporte</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="hide-sm">Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of rows(); track e.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/envios', e.id]" class="link-envio mono">#{{ e.id }}</a>
+              <span class="mono sku">venta {{ e.venta_id }}</span>
+            </td>
+            <td>
+              <span class="name">{{ e.venta?.cliente?.nombre_completo }}</span>
+              <span class="mono sku">{{ e.venta?.cliente?.telefono }}</span>
+            </td>
+            <td class="hide-sm">
+              <span class="destino">{{ e.provincia }}</span>
+              <span class="sku">{{ e.direccion_entrega }}</span>
+            </td>
+            <td class="hide-sm">
+              {{ e.transportista }}
+              @if (e.numero_guia) { <span class="mono sku">{{ e.numero_guia }}</span> }
+            </td>
+            <td><span class="tag {{ claseEstado(e.estado) }}">{{ e.estado }}</span></td>
+            <td class="hide-sm mono fecha">
+              @if (e.fecha_entrega) {
+                {{ e.fecha_entrega | date: 'dd/MM/yy' }} <span class="sku">entregado</span>
+              } @else if (e.fecha_envio) {
+                {{ e.fecha_envio | date: 'dd/MM/yy' }} <span class="sku">salió</span>
+              } @else {
+                <span class="sku">sin salir</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <tr class="skeleton" aria-hidden="true"><td colspan="6"><span></span></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (meta(); as m) {
+  @if (m.pages > 1) {
+    <nav class="pager" aria-label="Paginación">
+      <p class="mono">{{ m.total }} envíos</p>
+      <div class="pager-buttons">
+        <button type="button" class="btn btn-sm" [disabled]="m.page <= 1" (click)="setQuery({ page: m.page - 1 })">← Anterior</button>
+        <span class="mono page-num">{{ m.page }} / {{ m.pages }}</span>
+        <button type="button" class="btn btn-sm" [disabled]="m.page >= m.pages" (click)="setQuery({ page: m.page + 1 })">Siguiente →</button>
+      </div>
+    </nav>
+  }
+}
+
+<p class="ayuda">Los envíos se crean desde el detalle de una venta.</p>

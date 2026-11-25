@@ -10,4 +10,12 @@ interface ReporteRepositoryInterface
     public function masVendidos(string $desde, string $hasta, int $limite): array;
 
     public function totalesVentas(string $desde, string $hasta): array;
+
+    public function enviosPorEstado(string $desde, string $hasta): array;
+
+    public function enviosPorProvincia(string $desde, string $hasta): array;
+
+    public function inventarioPorCategoria(): array;
+
+    public function stockBajo(): array;
 }

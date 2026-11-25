@@ -67,6 +67,39 @@ final class ReporteService
         ];
     }
 
+    public function envios(array $query, ?DateTimeImmutable $hoy = null): array
+    {
+        [$desde, $hasta] = $this->rango($query, $hoy);
+        $porEstado = $this->repo->enviosPorEstado($desde, $hasta);
+
+        return [
+            'desde' => $desde,
+            'hasta' => $hasta,
+            'por_estado' => $porEstado,
+            'por_provincia' => $this->repo->enviosPorProvincia($desde, $hasta),
+            'envios' => array_sum(array_column($porEstado, 'envios')),
+            'costo' => round(array_sum(array_column($porEstado, 'costo')), 2),
+        ];
+    }
+
+    // foto del inventario de hoy: cuanto vale y que hay que pedir
+    public function inventario(): array
+    {
+        $categorias = $this->repo->inventarioPorCategoria();
+        $stockBajo = array_map(
+            fn (array $p) => [...$p, 'faltan' => max(0, $p['stock_minimo'] - $p['stock'])],
+            $this->repo->stockBajo(),
+        );
+
+        return [
+            'categorias' => $categorias,
+            'stock_bajo' => $stockBajo,
+            'unidades' => array_sum(array_column($categorias, 'unidades')),
+            'valor_costo' => round(array_sum(array_column($categorias, 'valor_costo')), 2),
+            'valor_venta' => round(array_sum(array_column($categorias, 'valor_venta')), 2),
+        ];
+    }
+
     // por defecto los ultimos 30 dias
     private function rango(array $query, ?DateTimeImmutable $hoy): array
     {

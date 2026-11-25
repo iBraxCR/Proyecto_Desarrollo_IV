@@ -1,4 +1,4 @@
-@host = http://localhost:8080/api
+@host = http://localhost:8000/api
 
 ### Login (copie el token en @token)
 # @name login
@@ -80,3 +80,56 @@ Authorization: Bearer {{token}}
 ### Más vendidos
 GET {{host}}/reportes/mas-vendidos?limite=5
 Authorization: Bearer {{token}}
+
+### Envíos por estado y provincia
+GET {{host}}/reportes/envios?desde=2026-01-01&hasta=2026-11-30
+Authorization: Bearer {{token}}
+
+### Valor del inventario y stock bajo
+GET {{host}}/reportes/inventario
+Authorization: Bearer {{token}}
+
+### Cambiar mi contraseña (la actual tiene que estar bien)
+POST {{host}}/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "actual": "Admin123!", "nueva": "OtraClave2026" }
+
+### Envíos en tránsito
+GET {{host}}/envios?estado=En%20tr%C3%A1nsito
+Authorization: Bearer {{token}}
+
+### Crear el envío de una venta
+# @name envio
+POST {{host}}/envios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "venta_id": 95, "transportista": "Moovin", "provincia": "Puntarenas", "direccion_entrega": "Esparza centro, frente al parque", "costo": 3000 }
+
+### Sale con la guía de Moovin (Admin o Bodega)
+POST {{host}}/envios/{{envio.response.body.data.id}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "estado": "En tránsito", "numero_guia": "MV-90210" }
+
+### Foto de la entrega (poner una foto entrega.jpg en esta carpeta)
+POST {{host}}/envios/{{envio.response.body.data.id}}/foto
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=foto
+
+--foto
+Content-Disposition: form-data; name="foto"; filename="entrega.jpg"
+Content-Type: image/jpeg
+
+< ./entrega.jpg
+--foto--
+
+### Confirmar la entrega con la ubicación
+POST {{host}}/envios/{{envio.response.body.data.id}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "estado": "Entregado", "latitud": 9.9813, "longitud": -84.8296 }

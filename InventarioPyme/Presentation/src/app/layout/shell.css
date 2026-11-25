@@ -36,21 +36,8 @@
   padding: 0 0.4rem;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 9px;
-  background: var(--signal);
-  color: var(--rail);
-  font-weight: 800;
-  font-size: 0.95rem;
-}
-
 .brand-text { display: grid; line-height: 1.1; }
-.brand-text strong { font-size: 1.1rem; letter-spacing: -0.02em; }
-.brand-text .mono { font-size: 0.68rem; color: var(--rail-mute); text-transform: uppercase; letter-spacing: 0.1em; }
+.brand-text strong { font-size: 1.1rem; }
 
 .nav { display: grid; gap: 0.2rem; }
 
@@ -116,6 +103,8 @@
   text-underline-offset: 3px;
 }
 .logout:hover { color: var(--rail-ink); }
+.me-links { grid-column: 1 / -1; display: flex; gap: 1rem; }
+.me-links .logout { grid-column: auto; }
 
 .content {
   min-width: 0;

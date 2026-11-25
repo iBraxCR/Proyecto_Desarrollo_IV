@@ -1,0 +1,57 @@
+.pestanas {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0 0.85rem 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pestanas::-webkit-scrollbar { display: none; }
+.pestana {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.pestana.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pestana.is-on .cuenta { color: var(--signal); }
+.cuenta { font-size: 0.75rem; color: var(--ink-3); }
+
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.65rem; }
+.grande { height: 7.5rem; }
+
+.envio { display: flex; align-items: stretch; overflow: hidden; }
+.cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.95rem 1rem;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cuerpo:active { background: var(--paper-2); }
+.arriba { display: flex; justify-content: space-between; align-items: center; }
+.num { font-size: 0.78rem; color: var(--ink-3); }
+.cliente { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.direccion { color: var(--ink-2); font-size: 0.9rem; line-height: 1.35; }
+.abajo { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; margin-top: 0.2rem; font-size: 0.78rem; color: var(--ink-3); }
+.provincia { font-weight: 700; color: var(--ink); }
+
+.llamar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  border-left: 1px solid var(--rule);
+  color: var(--moss);
+  -webkit-tap-highlight-color: transparent;
+}
+.llamar:active { background: var(--moss-wash); }

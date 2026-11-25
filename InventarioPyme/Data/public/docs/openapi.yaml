@@ -34,6 +34,8 @@ tags:
     description: Crear y anular, Admin y Vendedor. El IVA es 13 %.
   - name: Movimientos
     description: Registrar, Admin y Bodega.
+  - name: Envíos
+    description: "Crear y editar: Admin y Vendedor. Cambiar estado y subir la foto: Admin y Bodega."
   - name: Reportes
     description: No cuentan las ventas anuladas.
 
@@ -79,6 +81,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Usuario desactivado }
         '422': { $ref: '#/components/responses/Validation' }
+        '429': { description: 'Demasiados intentos fallidos (5 en 15 minutos). Hay que esperar.' }
 
   /auth/me:
     get:
@@ -87,6 +90,25 @@ paths:
       responses:
         '200': { description: OK }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/password:
+    post:
+      tags: [Auth]
+      summary: Cambiar la contraseña propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actual, nueva]
+              properties:
+                actual: { type: string }
+                nueva: { type: string, minLength: 8, maxLength: 72 }
+      responses:
+        '200': { description: Contraseña actualizada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Validation' }
 
   /productos:
     get:
@@ -276,6 +298,96 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { description: Datos inválidos o el stock quedaría negativo }
 
+  /envios:
+    get:
+      tags: [Envíos]
+      summary: Lista de envíos con la venta y el cliente
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: search, in: query, description: "Cliente, cédula, número de guía o número de venta", schema: { type: string } }
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/EstadoEnvio' } }
+        - { name: provincia, in: query, schema: { $ref: '#/components/schemas/Provincia' } }
+        - { name: transportista, in: query, schema: { $ref: '#/components/schemas/Transportista' } }
+        - { name: venta_id, in: query, schema: { type: integer } }
+        - { name: sort, in: query, schema: { type: string, enum: [id, estado, provincia, fecha_envio, fecha_entrega, costo] } }
+        - $ref: '#/components/parameters/order'
+      responses: { '200': { $ref: '#/components/responses/Page' } }
+    post:
+      tags: [Envíos]
+      summary: Crear el envío de una venta
+      description: Una venta tiene a lo sumo un envío y no puede estar anulada. Queda en Pendiente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/EnvioInput' }
+                - { type: object, required: [venta_id], properties: { venta_id: { type: integer } } }
+      responses:
+        '201': { description: Envío creado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: La venta ya tiene un envío }
+        '422': { $ref: '#/components/responses/Validation' }
+  /envios/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Envíos], summary: Ver un envío, responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } } }
+    put:
+      tags: [Envíos]
+      summary: Editar datos del envío
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EnvioInput' } } } }
+      responses: { '200': { description: OK }, '409': { description: El envío ya se entregó o se devolvió }, '422': { $ref: '#/components/responses/Validation' } }
+    delete:
+      tags: [Envíos]
+      summary: Borrar un envío que todavía no ha salido
+      responses: { '204': { description: Borrado }, '409': { description: El envío ya salió } }
+  /envios/{id}/estado:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post:
+      tags: [Envíos]
+      summary: Cambiar el estado
+      description: |
+        Pendiente → En tránsito o Entregado. En tránsito → Entregado o Devuelto. Devuelto → En tránsito (reenvío).
+        Correos y Moovin necesitan número de guía para salir. Al entregar se pueden mandar latitud y longitud del GPS.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { $ref: '#/components/schemas/EstadoEnvio' }
+                numero_guia: { type: string, maxLength: 60 }
+                latitud: { type: number, minimum: -90, maximum: 90, example: 9.9981 }
+                longitud: { type: number, minimum: -180, maximum: 180, example: -84.1167 }
+      responses:
+        '200': { description: Envío actualizado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: Cambio de estado no permitido o falta la guía }
+  /envios/{id}/foto:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [Envíos]
+      summary: Descargar la foto de entrega
+      responses:
+        '200': { description: La imagen, content: { image/jpeg: {}, image/png: {}, image/webp: {} } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Envíos]
+      summary: Subir la foto de entrega
+      description: JPG, PNG o WebP de máximo 5 MB. Solo con el envío en tránsito o entregado. Reemplaza la anterior.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [foto], properties: { foto: { type: string, format: binary } } }
+      responses:
+        '200': { description: Envío con foto_url }
+        '409': { description: El envío todavía no ha salido }
+        '422': { description: El archivo no es una foto o es muy grande }
+
   /reportes/resumen:
     get:
       tags: [Reportes]
@@ -301,6 +413,21 @@ paths:
         - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
       responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } }
 
+  /reportes/envios:
+    get:
+      tags: [Reportes]
+      summary: Envíos agrupados por estado y por provincia (según la fecha de la venta)
+      parameters:
+        - $ref: '#/components/parameters/desde'
+        - $ref: '#/components/parameters/hasta'
+      responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } }
+
+  /reportes/inventario:
+    get:
+      tags: [Reportes]
+      summary: Valor del inventario por categoría y productos con stock bajo
+      responses: { '200': { description: OK } }
+
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -316,6 +443,17 @@ components:
 
   schemas:
     Provincia: { type: string, enum: [San José, Alajuela, Cartago, Heredia, Guanacaste, Puntarenas, Limón] }
+    EstadoEnvio: { type: string, enum: [Pendiente, En tránsito, Entregado, Devuelto] }
+    Transportista: { type: string, enum: [Correos de Costa Rica, Moovin, Mensajero propio, Retiro en tienda] }
+    EnvioInput:
+      type: object
+      required: [transportista, provincia, direccion_entrega]
+      properties:
+        transportista: { $ref: '#/components/schemas/Transportista' }
+        numero_guia: { type: string, nullable: true, maxLength: 60 }
+        provincia: { $ref: '#/components/schemas/Provincia' }
+        direccion_entrega: { type: string, minLength: 5, maxLength: 255 }
+        costo: { type: number, minimum: 0, default: 0 }
     Meta:
       type: object
       properties:

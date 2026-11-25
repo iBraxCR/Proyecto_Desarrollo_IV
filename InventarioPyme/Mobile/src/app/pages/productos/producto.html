@@ -1,0 +1,116 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="barra">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/productos" text="" /></ion-buttons>
+    <ion-title>Producto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="pagina">
+  <div class="hueco">
+    @if (errorCarga(); as msg) {
+      <p class="aviso aviso-error" role="alert">{{ msg }}</p>
+    } @else if (producto.value(); as p) {
+      <header class="cabeza">
+        <p class="eyebrow">{{ p.categoria?.nombre }}</p>
+        <h1>{{ p.nombre }}</h1>
+      </header>
+
+      <dl class="tarjeta codigos" aria-label="Códigos">
+        @for (c of [{ que: 'SKU', valor: p.sku }, { que: 'Código de barras', valor: p.codigo_barras }]; track c.que) {
+          @if (c.valor) {
+            <div class="codigo">
+              <dt>{{ c.que }}</dt>
+              <dd class="mono">{{ c.valor }}</dd>
+              <button type="button" class="copiar" [class.is-listo]="copiado() === c.valor"
+                      [attr.aria-label]="'Copiar ' + c.que" (click)="copiar(c.valor)">
+                {{ copiado() === c.valor ? 'Copiado ✓' : 'Copiar' }}
+              </button>
+            </div>
+          }
+        }
+      </dl>
+      <p class="sr-only" role="status">{{ copiado() ? 'Copiado ' + copiado() : '' }}</p>
+
+      <section class="tarjeta stock-grande" aria-label="Stock">
+        <div class="numero">
+          <span class="mono cifra cifra-{{ nivel(p) }}">{{ p.stock }}</span>
+          <span class="unidad">en stock</span>
+        </div>
+        <span class="tag tag-{{ nivel(p) }}">{{ nivel(p) === 'ok' ? 'Stock normal' : nivel(p) === 'bajo' ? 'Stock bajo' : 'Agotado' }}</span>
+        <div class="barra-stock" aria-hidden="true">
+          <span class="lleno lleno-{{ nivel(p) }}" [style.width.%]="llenado(p) * 100"></span>
+          <span class="minimo"></span>
+        </div>
+        <dl class="cifras">
+          <div><dt>Mínimo</dt><dd class="mono">{{ p.stock_minimo }}</dd></div>
+          <div><dt>Precio</dt><dd class="mono">{{ p.precio_venta | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+        </dl>
+      </section>
+
+      @if (puedeMover()) {
+        <section class="tarjeta mover" aria-labelledby="t-mover">
+          <h2 id="t-mover">Registrar movimiento</h2>
+
+          <div class="segmento" role="radiogroup" aria-label="Tipo de movimiento">
+            @for (t of tipos; track t.tipo) {
+              <button type="button" role="radio" [attr.aria-checked]="tipo() === t.tipo" [class.is-on]="tipo() === t.tipo"
+                      (click)="elegirTipo(t.tipo)">{{ t.texto }}</button>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="cantidad">{{ etiquetaCantidad() }}</label>
+            <div class="contador">
+              <button type="button" class="paso" (click)="sumar(-1)" aria-label="Uno menos">−</button>
+              <input id="cantidad" class="entrada mono" type="number" inputmode="numeric" min="0"
+                     [value]="cantidad()" (input)="escribirCantidad($any($event.target).value)" />
+              <button type="button" class="paso" (click)="sumar(1)" aria-label="Uno más">+</button>
+            </div>
+            @if (tipo() === 'Ajuste') {
+              <span class="nota">
+                El sistema dice {{ p.stock }}.
+                @if (diferencia() !== 0) { Se ajusta <strong class="mono">{{ diferencia() > 0 ? '+' : '−' }}{{ diferencia() > 0 ? diferencia() : -diferencia() }}</strong>. } @else { Sin diferencia. }
+              </span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="motivo">Motivo <span class="opt">opcional</span></label>
+            <input id="motivo" class="entrada" maxlength="255" placeholder="Compra, merma, conteo…"
+                   [value]="motivo()" (input)="motivo.set($any($event.target).value)" />
+          </div>
+
+          @if (error(); as msg) { <p class="aviso aviso-error" role="alert">{{ msg }}</p> }
+          @if (aviso(); as msg) { <p class="aviso aviso-ok" role="status">{{ msg }}</p> }
+
+          <button type="button" class="boton boton-fuerte boton-ancho" [disabled]="guardando()" (click)="guardar()">
+            {{ guardando() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </section>
+      }
+
+      <section class="historial" aria-labelledby="t-hist">
+        <h2 id="t-hist" class="eyebrow">Últimos movimientos</h2>
+        @if (movimientos.value(); as movs) {
+          @if (movs.length === 0) {
+            <p class="nota">Todavía no tiene movimientos.</p>
+          }
+          <ol class="movs">
+            @for (m of movs; track m.id) {
+              <li>
+                <span class="mov-tipo mov-{{ m.tipo.toLowerCase() }}">{{ m.tipo }}</span>
+                <span class="mov-info">
+                  <span>{{ m.motivo || '—' }}</span>
+                  <span class="mono nota">{{ m.fecha | date: 'd MMM, HH:mm' }}</span>
+                </span>
+                <span class="mono mov-cant">{{ signo(m.tipo, m.cantidad) }}</span>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    } @else {
+      <div class="esqueleto alto" aria-hidden="true"></div>
+    }
+  </div>
+</ion-content>

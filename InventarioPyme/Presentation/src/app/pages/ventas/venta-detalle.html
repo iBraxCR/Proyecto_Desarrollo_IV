@@ -70,6 +70,22 @@
         @if (v.notas) { <p class="notas">{{ v.notas }}</p> }
       </section>
 
+      @if (v.envio; as envio) {
+        <section class="sheet bloque">
+          <h2 class="eyebrow">Envío</h2>
+          <p class="name">{{ envio.transportista }}</p>
+          @if (envio.numero_guia) { <p class="mono sku">{{ envio.numero_guia }}</p> }
+          <p><span class="tag {{ claseEstado(envio.estado) }}">{{ envio.estado }}</span></p>
+          <a [routerLink]="['/envios', envio.id]" class="no-print">Ver seguimiento →</a>
+        </section>
+      } @else if (puedeEnviar()) {
+        <section class="sheet bloque no-print">
+          <h2 class="eyebrow">Envío</h2>
+          <p class="sku">Esta venta se entregó en mostrador o todavía no se ha enviado.</p>
+          <a [routerLink]="['/envios/nuevo']" [queryParams]="{ venta: v.id }" class="btn">Crear envío</a>
+        </section>
+      }
+
       <div class="acciones no-print">
         <button type="button" class="btn" (click)="imprimir()">Imprimir</button>
         @if (puedeAnular()) {

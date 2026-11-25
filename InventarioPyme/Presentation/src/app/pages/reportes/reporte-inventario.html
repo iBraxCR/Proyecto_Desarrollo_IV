@@ -1,0 +1,85 @@
+<section class="sheet reporte" aria-labelledby="t-inventario" [attr.aria-busy]="datos.isLoading()">
+  <header class="reporte-head">
+    <div>
+      <h2 id="t-inventario">Valor del inventario por categoría</h2>
+      <p class="sub">Cómo está el inventario hoy, solo productos activos. No depende de las fechas de arriba.</p>
+    </div>
+    <div class="controles">
+      <button type="button" class="btn btn-sm" [disabled]="!datos.value()" (click)="exportarCategorias()">Exportar CSV</button>
+    </div>
+  </header>
+
+  @if (error(); as msg) {
+    <p class="notice notice-error" role="alert">{{ msg }}</p>
+  } @else if (datos.value(); as r) {
+    <dl class="cifras">
+      <div class="cifra-principal"><dt>Valor al costo</dt><dd class="mono">{{ r.valor_costo | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+      <div><dt>Si se vende todo</dt><dd class="mono">{{ r.valor_venta | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+      <div><dt>Unidades en bodega</dt><dd class="mono">{{ r.unidades }}</dd></div>
+    </dl>
+
+    <ol class="top ancha">
+      @for (c of r.categorias; track c.categoria) {
+        <li [attr.aria-label]="c.categoria + ': ' + (c.valor_costo | currency: 'CRC' : 'symbol-narrow' : '1.0-0') + ' al costo, ' + c.unidades + ' unidades'">
+          <span class="top-nombre">
+            <span class="name">{{ c.categoria }}</span>
+            <span class="sku">{{ c.productos }} {{ c.productos === 1 ? 'producto' : 'productos' }} · {{ c.unidades }} unidades</span>
+          </span>
+          <span class="top-pista" aria-hidden="true"><span class="top-barra" [style.width.%]="(c.valor_costo / maxValor()) * 100"></span></span>
+          <span class="top-valor mono" aria-hidden="true">{{ c.valor_costo | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</span>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="cargando" aria-hidden="true"></div>
+  }
+</section>
+
+<section class="sheet reporte" aria-labelledby="t-stock">
+  <header class="reporte-head">
+    <div>
+      <h2 id="t-stock">Productos por reponer</h2>
+      <p class="sub">Los que están en el mínimo o por debajo, ordenados por lo que más falta.</p>
+    </div>
+    <div class="controles">
+      <button type="button" class="btn btn-sm" [disabled]="!datos.value()?.stock_bajo?.length" (click)="exportarStockBajo()">Exportar CSV</button>
+    </div>
+  </header>
+
+  @if (datos.value(); as r) {
+    @if (r.stock_bajo.length === 0) {
+      <p class="sin-datos">Todo el inventario está sobre el mínimo.</p>
+    } @else {
+      <div class="tabla-scroll">
+        <table>
+          <caption class="sr-only">Productos con stock bajo</caption>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="hide-sm">Categoría</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col" class="num">Mínimo</th>
+              <th scope="col" class="num">Faltan</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of r.stock_bajo; track p.id) {
+              <tr>
+                <td class="sin-mayuscula">
+                  <a class="name" routerLink="/movimientos" [queryParams]="{ producto: p.id }">{{ p.nombre }}</a>
+                  <span class="mono sku">{{ p.sku }}</span>
+                </td>
+                <td class="hide-sm">{{ p.categoria }}</td>
+                <td class="num mono" [class.agotado]="p.stock === 0">{{ p.stock }}</td>
+                <td class="num mono">{{ p.stock_minimo }}</td>
+                <td class="num mono"><strong>{{ p.faltan }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else if (!error()) {
+    <div class="cargando" aria-hidden="true"></div>
+  }
+</section>

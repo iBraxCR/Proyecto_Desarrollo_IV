@@ -30,6 +30,11 @@ final class Errors
         return new ApiException($message, 403);
     }
 
+    public static function tooManyRequests(string $message): ApiException
+    {
+        return new ApiException($message, 429);
+    }
+
     public static function badRequest(string $message): ApiException
     {
         return new ApiException($message, 400);

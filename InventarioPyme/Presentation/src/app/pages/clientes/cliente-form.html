@@ -1,0 +1,68 @@
+<a routerLink="/clientes" class="back">← Clientes</a>
+
+<header class="head">
+  <div>
+    <span class="eyebrow">Clientes</span>
+    <h1>{{ isEdit() ? (nombreActual() ?? 'Editar cliente') : 'Nuevo cliente' }}</h1>
+  </div>
+</header>
+
+@if (serverError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<form class="sheet" (submit)="onSubmit($event)" novalidate [attr.aria-busy]="loading()">
+  <div class="grid">
+    <div class="field">
+      <label for="cedula">Cédula</label>
+      <input id="cedula" class="input mono" [formField]="f.cedula" autocomplete="off" placeholder="1-0234-0567"
+             [attr.aria-invalid]="f.cedula().touched() && f.cedula().invalid()" aria-describedby="cedula-error" />
+      <app-field-error [field]="f.cedula" errorId="cedula-error" />
+    </div>
+
+    <div class="field">
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" class="input" [formField]="f.nombre_completo" autocomplete="off"
+             [attr.aria-invalid]="f.nombre_completo().touched() && f.nombre_completo().invalid()" aria-describedby="nombre-error" />
+      <app-field-error [field]="f.nombre_completo" errorId="nombre-error" />
+    </div>
+
+    <div class="field">
+      <label for="telefono">Teléfono <span class="opt">opcional</span></label>
+      <input id="telefono" class="input mono" type="tel" [formField]="f.telefono" autocomplete="off" placeholder="8888-8888"
+             [attr.aria-invalid]="f.telefono().touched() && f.telefono().invalid()" aria-describedby="telefono-error" />
+      <app-field-error [field]="f.telefono" errorId="telefono-error" />
+    </div>
+
+    <div class="field">
+      <label for="email">Correo <span class="opt">opcional</span></label>
+      <input id="email" class="input" type="email" [formField]="f.email" autocomplete="off"
+             [attr.aria-invalid]="f.email().touched() && f.email().invalid()" aria-describedby="email-error" />
+      <app-field-error [field]="f.email" errorId="email-error" />
+    </div>
+
+    <div class="field">
+      <label for="provincia">Provincia <span class="opt">opcional</span></label>
+      <select id="provincia" class="input" [formField]="f.provincia">
+        <option value="">Sin provincia</option>
+        @for (p of provincias; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field wide">
+      <label for="direccion">Dirección <span class="opt">opcional</span></label>
+      <textarea id="direccion" class="input" rows="2" [formField]="f.direccion"
+                [attr.aria-invalid]="f.direccion().touched() && f.direccion().invalid()" aria-describedby="direccion-error"></textarea>
+      <app-field-error [field]="f.direccion" errorId="direccion-error" />
+    </div>
+  </div>
+
+  <div class="submit-bar">
+    <a routerLink="/clientes" class="btn btn-ghost">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="f().submitting() || loading()">
+      {{ f().submitting() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Crear cliente' }}
+    </button>
+  </div>
+</form>

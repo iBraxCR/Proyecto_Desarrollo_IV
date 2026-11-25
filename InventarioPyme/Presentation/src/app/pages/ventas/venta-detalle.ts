@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource, 
 import { RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { claseEstado } from '../envios/estados';
 import { VentasService } from './ventas.service';
 
 @Component({
@@ -34,9 +35,12 @@ export class VentaDetallePage {
     return err ? toApiError(err).message : null;
   });
 
+  protected readonly claseEstado = claseEstado;
   protected readonly puedeAnular = computed(
     () => this.auth.hasRole('Admin', 'Vendedor') && this.venta.value()?.estado !== 'Anulada',
   );
+  // si la venta se puede anular tambien se puede mandar
+  protected readonly puedeEnviar = this.puedeAnular;
 
   protected async anular(): Promise<void> {
     this.anulando.set(true);

@@ -1,0 +1,45 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">{{ auth.usuario()?.email }} · {{ auth.rol() }}</span>
+    <h1>Mi cuenta</h1>
+  </div>
+</header>
+
+@if (serverError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+@if (listo()) {
+  <p class="notice notice-ok" role="status">Listo, la contraseña se cambió. La próxima vez entre con la nueva.</p>
+}
+
+<form class="sheet angosta" (submit)="onSubmit($event)" novalidate>
+  <h2 class="sec-title">Cambiar contraseña</h2>
+
+  <div class="field">
+    <label for="actual">Contraseña actual</label>
+    <input id="actual" class="input" type="password" [formField]="f.actual" autocomplete="current-password"
+           [attr.aria-invalid]="f.actual().touched() && f.actual().invalid()" aria-describedby="actual-error" />
+    <app-field-error [field]="f.actual" errorId="actual-error" />
+  </div>
+
+  <div class="field">
+    <label for="nueva">Nueva contraseña</label>
+    <input id="nueva" class="input" type="password" [formField]="f.nueva" autocomplete="new-password"
+           [attr.aria-invalid]="f.nueva().touched() && f.nueva().invalid()" aria-describedby="nueva-hint nueva-error" />
+    <span class="hint" id="nueva-hint">Por lo menos 8 caracteres.</span>
+    <app-field-error [field]="f.nueva" errorId="nueva-error" />
+  </div>
+
+  <div class="field">
+    <label for="repetir">Repita la nueva contraseña</label>
+    <input id="repetir" class="input" type="password" [formField]="f.repetir" autocomplete="new-password"
+           [attr.aria-invalid]="f.repetir().touched() && f.repetir().invalid()" aria-describedby="repetir-error" />
+    <app-field-error [field]="f.repetir" errorId="repetir-error" />
+  </div>
+
+  <div class="submit-bar">
+    <button type="submit" class="btn btn-primary" [disabled]="f().submitting()">
+      {{ f().submitting() ? 'Guardando…' : 'Cambiar contraseña' }}
+    </button>
+  </div>
+</form>

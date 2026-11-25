@@ -41,6 +41,34 @@ final class ReporteServiceTest extends TestCase
                 $this->llamadas[] = [$desde, $hasta];
                 return ['ventas' => 0, 'total' => 0.0];
             }
+
+            public function enviosPorEstado(string $desde, string $hasta): array
+            {
+                $this->llamadas[] = ['estado', $desde, $hasta];
+                return [
+                    ['estado' => 'Entregado', 'envios' => 3, 'costo' => 4500.0],
+                    ['estado' => 'Pendiente', 'envios' => 1, 'costo' => 1500.0],
+                ];
+            }
+
+            public function enviosPorProvincia(string $desde, string $hasta): array
+            {
+                $this->llamadas[] = ['provincia', $desde, $hasta];
+                return [['provincia' => 'Heredia', 'envios' => 4, 'costo' => 6000.0]];
+            }
+
+            public function inventarioPorCategoria(): array
+            {
+                return [
+                    ['categoria' => 'Abarrotes', 'productos' => 2, 'unidades' => 10, 'valor_costo' => 1000.0, 'valor_venta' => 1500.0],
+                    ['categoria' => 'Limpieza', 'productos' => 1, 'unidades' => 5, 'valor_costo' => 250.5, 'valor_venta' => 400.0],
+                ];
+            }
+
+            public function stockBajo(): array
+            {
+                return [['id' => 1, 'sku' => 'A-1', 'nombre' => 'Arroz', 'categoria' => 'Abarrotes', 'stock' => 2, 'stock_minimo' => 10]];
+            }
         };
         $this->service = new ReporteService($this->repo);
     }
@@ -94,5 +122,31 @@ final class ReporteServiceTest extends TestCase
             ['2026-11-01', '2026-11-23'],
             ['2026-10-01', '2026-10-31'],
         ], $this->repo->llamadas);
+    }
+
+    public function testEnviosUsaElRangoYSumaLosTotales(): void
+    {
+        $reporte = $this->service->envios(['desde' => '2026-11-01', 'hasta' => '2026-11-23'], $this->hoy);
+
+        self::assertSame(['estado', '2026-11-01', '2026-11-23'], $this->repo->llamadas[0]);
+        self::assertSame(4, $reporte['envios']);
+        self::assertSame(6000.0, $reporte['costo']);
+        self::assertSame('Heredia', $reporte['por_provincia'][0]['provincia']);
+    }
+
+    public function testEnviosConRangoAlRevesSeRechaza(): void
+    {
+        $this->expectExceptionCode(422);
+        $this->service->envios(['desde' => '2026-11-23', 'hasta' => '2026-11-01'], $this->hoy);
+    }
+
+    public function testInventarioSumaElValorYCalculaLoQueFalta(): void
+    {
+        $reporte = $this->service->inventario();
+
+        self::assertSame(1250.5, $reporte['valor_costo']);
+        self::assertSame(1900.0, $reporte['valor_venta']);
+        self::assertSame(15, $reporte['unidades']);
+        self::assertSame(8, $reporte['stock_bajo'][0]['faltan']);
     }
 }

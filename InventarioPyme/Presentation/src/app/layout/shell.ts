@@ -13,9 +13,14 @@ interface NavItem {
 const NAV: NavItem[] = [
   { path: '/', label: 'Inicio', exact: true },
   { path: '/ventas', label: 'Ventas' },
+  { path: '/envios', label: 'Envíos' },
+  { path: '/clientes', label: 'Clientes', roles: ['Admin', 'Vendedor'] },
   { path: '/productos', label: 'Productos' },
   { path: '/movimientos', label: 'Movimientos' },
+  { path: '/proveedores', label: 'Proveedores', roles: ['Admin', 'Bodega'] },
+  { path: '/categorias', label: 'Categorías', roles: ['Admin', 'Bodega'] },
   { path: '/reportes', label: 'Reportes' },
+  { path: '/usuarios', label: 'Usuarios', roles: ['Admin'] },
 ];
 
 @Component({

@@ -1,0 +1,75 @@
+<a [routerLink]="volver()" class="volver">← {{ isEdit() ? 'Envío' : 'Venta' }}</a>
+
+<header class="head">
+  <span class="eyebrow">{{ isEdit() ? 'Envío #' + id() : 'Venta #' + venta() }}</span>
+  <h1>{{ isEdit() ? 'Editar envío' : 'Enviar esta venta' }}</h1>
+  @if (datosVenta(); as v) {
+    <p class="sub">
+      {{ v.cliente?.nombre_completo }} · {{ v.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}
+      @if (v.cliente?.telefono) { · <span class="mono">{{ v.cliente?.telefono }}</span> }
+    </p>
+  }
+</header>
+
+@if (serverError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<form class="sheet hoja" (submit)="onSubmit($event)" novalidate [attr.aria-busy]="loading()">
+  <fieldset class="medios">
+    <legend>¿Cómo se envía?</legend>
+    <div class="opciones">
+      @for (t of transportistas; track t) {
+        <label class="medio" [class.is-on]="f.transportista().value() === t">
+          <input type="radio" name="transportista" [value]="t" class="sr-only"
+                 [checked]="f.transportista().value() === t" (change)="elegirTransportista(t)" />
+          <span class="medio-nombre">{{ t }}</span>
+        </label>
+      }
+    </div>
+    <app-field-error [field]="f.transportista" errorId="transportista-error" />
+  </fieldset>
+
+  <div class="grid">
+    <div class="field">
+      <label for="provincia">Provincia</label>
+      <select id="provincia" class="input" [formField]="f.provincia"
+              [attr.aria-invalid]="f.provincia().touched() && f.provincia().invalid()" aria-describedby="provincia-error">
+        <option value="">Elija…</option>
+        @for (p of provincias; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+      <app-field-error [field]="f.provincia" errorId="provincia-error" />
+    </div>
+
+    <div class="field">
+      <label for="costo">Costo del envío</label>
+      <input id="costo" type="number" step="100" class="input mono" [formField]="f.costo"
+             [attr.aria-invalid]="f.costo().touched() && f.costo().invalid()" aria-describedby="costo-error" />
+      <app-field-error [field]="f.costo" errorId="costo-error" />
+    </div>
+
+    <div class="field wide">
+      <label for="direccion">{{ esRetiro() ? 'Notas para el retiro' : 'Dirección de entrega' }}</label>
+      <textarea id="direccion" rows="3" class="input" [formField]="f.direccion_entrega"
+                [attr.aria-invalid]="f.direccion_entrega().touched() && f.direccion_entrega().invalid()"
+                aria-describedby="direccion-error"></textarea>
+      <app-field-error [field]="f.direccion_entrega" errorId="direccion-error" />
+    </div>
+
+    <div class="field wide">
+      <label for="guia">Número de guía <span class="opt">si ya lo tiene</span></label>
+      <input id="guia" class="input mono" [formField]="f.numero_guia" autocomplete="off"
+             [attr.aria-invalid]="f.numero_guia().touched() && f.numero_guia().invalid()" aria-describedby="guia-error" />
+      <app-field-error [field]="f.numero_guia" errorId="guia-error" />
+    </div>
+  </div>
+
+  <div class="pie">
+    <a [routerLink]="volver()" class="btn btn-ghost">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="f().submitting() || loading()">
+      {{ f().submitting() ? 'Guardando…' : (isEdit() ? 'Guardar cambios' : 'Crear envío') }}
+    </button>
+  </div>
+</form>

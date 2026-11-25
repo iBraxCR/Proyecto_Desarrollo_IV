@@ -1,0 +1,39 @@
+<ion-content class="pagina" [fullscreen]="true">
+  <main class="login">
+    <header class="marca">
+      <h1>Inventario PYME</h1>
+      <p>Entre con el mismo usuario de la página web.</p>
+    </header>
+
+    <form class="hoja" (submit)="entrar($event)" novalidate>
+      @if (motivo() === 'vencida') {
+        <p class="aviso aviso-error" role="status">La sesión venció. Vuelva a entrar.</p>
+      }
+      @if (error(); as msg) {
+        <p class="aviso aviso-error" role="alert">{{ msg }}</p>
+      }
+
+      <div class="campo">
+        <label for="email">Correo</label>
+        <input id="email" class="entrada" type="email" inputmode="email" autocomplete="username"
+               autocapitalize="off" [value]="email()" (input)="email.set($any($event.target).value)" />
+      </div>
+
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <div class="con-boton">
+          <input id="clave" class="entrada" [type]="verClave() ? 'text' : 'password'" autocomplete="current-password"
+                 [value]="clave()" (input)="clave.set($any($event.target).value)" />
+          <button type="button" class="ojo" (click)="verClave.set(!verClave())"
+                  [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            {{ verClave() ? 'Ocultar' : 'Ver' }}
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="boton boton-fuerte boton-ancho" [disabled]="entrando()">
+        {{ entrando() ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
+  </main>
+</ion-content>

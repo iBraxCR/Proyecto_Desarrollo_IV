@@ -1,0 +1,63 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="barra"><ion-title>Productos</ion-title></ion-toolbar>
+  <ion-toolbar class="barra filtros">
+    <div class="buscador">
+      <label for="buscar" class="sr-only">Buscar producto</label>
+      <input id="buscar" class="entrada" type="search" enterkeyhint="search" autocomplete="off"
+             placeholder="Nombre, SKU o código" [value]="texto()" (input)="buscar($any($event.target).value)" />
+      <button type="button" class="chip" [class.is-on]="soloBajo()" [attr.aria-pressed]="soloBajo()" (click)="alternarBajo()">
+        Stock bajo
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="pagina">
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <div class="hueco">
+    @if (total() !== null && !error()) {
+      <p class="eyebrow cuenta">{{ total() }} {{ total() === 1 ? 'producto' : 'productos' }}{{ soloBajo() ? ' con stock bajo' : '' }}</p>
+    }
+
+    @if (error(); as msg) {
+      <p class="aviso aviso-error" role="alert">{{ msg }}</p>
+    } @else if (cargando() && lista().length === 0) {
+      <div class="lista" aria-hidden="true">
+        @for (i of [1, 2, 3, 4, 5]; track i) { <div class="esqueleto"></div> }
+      </div>
+    } @else if (lista().length === 0) {
+      <div class="vacio">
+        <strong>No hay productos</strong>
+        <span>Pruebe con otra búsqueda{{ soloBajo() ? ' o quite el filtro de stock bajo' : '' }}.</span>
+      </div>
+    } @else {
+      <ul class="lista tarjeta">
+        @for (p of lista(); track p.id) {
+          <li>
+            <a class="fila" [routerLink]="['/productos', p.id]">
+              <span class="info">
+                <span class="nombre">{{ p.nombre }}</span>
+                <span class="mono sku">{{ p.sku }} · {{ p.categoria?.nombre }}</span>
+                <span class="barra-stock" aria-hidden="true">
+                  <span class="lleno lleno-{{ nivel(p) }}" [style.width.%]="llenado(p) * 100"></span>
+                  <span class="minimo"></span>
+                </span>
+              </span>
+              <span class="stock">
+                <span class="mono cantidad cantidad-{{ nivel(p) }}">{{ p.stock }}</span>
+                <span class="sku">mín. {{ p.stock_minimo }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <ion-infinite-scroll [disabled]="!hayMas()" (ionInfinite)="masProductos($event)">
+    <ion-infinite-scroll-content />
+  </ion-infinite-scroll>
+</ion-content>

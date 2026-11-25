@@ -1,7 +1,7 @@
 <header class="head">
   <div>
     <span class="eyebrow">Reportes</span>
-    <h1>Ventas</h1>
+    <h1>Ventas, envíos e inventario</h1>
   </div>
 </header>
 
@@ -184,3 +184,9 @@
     <div class="cargando" aria-hidden="true"></div>
   }
 </section>
+
+<!-- Envios (mismo rango de fechas) -->
+<app-reporte-envios [desde]="rango().desde" [hasta]="rango().hasta" />
+
+<!-- Inventario de hoy y lo que hay que pedir -->
+<app-reporte-inventario />

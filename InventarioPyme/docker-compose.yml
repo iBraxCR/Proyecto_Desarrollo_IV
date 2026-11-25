@@ -7,43 +7,28 @@ services:
     container_name: inventario_db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      # root sin contraseña (pedido para desarrollo); por eso el puerto solo se abre en esta compu
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
       MYSQL_DATABASE: inventario_pyme
       MYSQL_USER: inventario_app
       MYSQL_PASSWORD_FILE: /run/secrets/db_password
       TZ: America/Costa_Rica
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - ./db_dump:/docker-entrypoint-initdb.d:ro
       - db_data:/var/lib/mysql
     secrets:
-      - db_root_password
       - db_password
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$(cat /run/secrets/db_root_password)\" --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot --silent"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 20s
 
-  # Administración visual de la BD
-  phpmyadmin:
-    image: phpmyadmin:5.2
-    container_name: inventario_phpmyadmin
-    restart: unless-stopped
-    environment:
-      PMA_HOST: db
-      PMA_PORT: 3306
-      UPLOAD_LIMIT: 64M
-    ports:
-      - "8081:80"
-    depends_on:
-      db:
-        condition: service_healthy
-
-  # 2) API REST (Slim 4 + Eloquent + JWT)
+  # 2) API REST (Slim 4 + Eloquent + JWT) y Swagger
   api:
     build:
       context: ./Data
@@ -57,23 +42,28 @@ services:
       DB_PASSWORD_FILE: /run/secrets/db_password
       JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en el archivo .env}
       JWT_TTL: ${JWT_TTL:-28800}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:8000}
+      # la web entra por el mismo puerto; esto es para ng serve y la app del celular
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:8100,http://localhost}
       APP_DEBUG: ${APP_DEBUG:-false}
-    ports:
-      - "8080:80"
+    # sin puerto publicado: se entra por la web (/api y /docs)
+    expose:
+      - "80"
     volumes:
-      # Desarrollo: los cambios en src/ se ven sin reconstruir la imagen
+      # Desarrollo: los cambios en la API se ven sin reconstruir la imagen
       - ./Data/src:/var/www/html/src
       - ./Data/public:/var/www/html/public
       - ./Data/tests:/var/www/html/tests
       - ./Data/phpunit.xml:/var/www/html/phpunit.xml
+      # fotos de entrega de los envios (fuera de public/)
+      - fotos_entrega:/var/www/html/storage
     secrets:
       - db_password
     depends_on:
       db:
         condition: service_healthy
 
-  # 3) Cliente web (Angular servido por nginx; /api se redirige al contenedor api)
+  # 3) Web en Angular servida con nginx. Es la puerta de entrada (puerto 8000):
+  #    /  la web   /api y /docs  van a la API   /phpmyadmin  va a phpMyAdmin
   web:
     build:
       context: ./Presentation
@@ -83,12 +73,29 @@ services:
       - "8000:80"
     depends_on:
       - api
+      - phpmyadmin
+
+  # para ver la base de datos (se entra por http://localhost:8000/phpmyadmin/)
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: inventario_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+      # va detras de nginx en /phpmyadmin/; en el servidor se cambia en .env por el dominio real
+      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:-http://localhost:8000/phpmyadmin/}
+    expose:
+      - "80"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db_data:
+  fotos_entrega:
 
 secrets:
-  db_root_password:
-    file: ./secrets/db_root_password.txt
   db_password:
     file: ./secrets/db_password.txt

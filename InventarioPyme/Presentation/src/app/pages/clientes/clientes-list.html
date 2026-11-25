@@ -1,0 +1,114 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Ventas</span>
+    <h1>Clientes</h1>
+  </div>
+  <a routerLink="/clientes/nuevo" class="btn btn-primary">+ Nuevo cliente</a>
+</header>
+
+<section class="toolbar" aria-label="Filtros">
+  <div class="field search">
+    <label for="buscar" class="sr-only">Buscar</label>
+    <input
+      id="buscar"
+      class="input"
+      type="search"
+      placeholder="Buscar por nombre, cédula, correo o teléfono"
+      [value]="q() ?? ''"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+
+  <div class="field">
+    <label for="provincia" class="sr-only">Provincia</label>
+    <select
+      id="provincia"
+      class="input"
+      (change)="setQuery({ provincia: $any($event.target).value || null, page: null })"
+    >
+      <option value="">Todas las provincias</option>
+      @for (p of provincias; track p) {
+        <option [value]="p" [selected]="provincia() === p">{{ p }}</option>
+      }
+    </select>
+  </div>
+</section>
+
+@if (actionError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<div class="sheet" [attr.aria-busy]="clientes.isLoading()">
+  @if (loadError(); as message) {
+    <div class="state">
+      <p class="notice notice-error" role="alert">{{ message }}</p>
+      <button type="button" class="btn" (click)="clientes.reload()">Reintentar</button>
+    </div>
+  } @else if (!clientes.isLoading() && rows().length === 0) {
+    <div class="state">
+      <p class="state-title">No hay clientes con esos filtros.</p>
+      <button type="button" class="btn" (click)="setQuery({ q: null, provincia: null, page: null })">
+        Limpiar filtros
+      </button>
+    </div>
+  } @else {
+    <table>
+      <caption class="sr-only">Listado de clientes</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cliente</th>
+          <th scope="col">Contacto</th>
+          <th scope="col" class="hide-sm">Provincia</th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of rows(); track c.id) {
+          <tr>
+            <td>
+              <span class="name">{{ c.nombre_completo }}</span>
+              <span class="mono sku">{{ c.cedula }}</span>
+            </td>
+            <td class="c-contacto">
+              <span>{{ c.telefono || '—' }}</span>
+              @if (c.email) {
+                <span class="sku">{{ c.email }}</span>
+              }
+            </td>
+            <td class="hide-sm">{{ c.provincia || '—' }}</td>
+            <td class="actions">
+              @if (confirmId() === c.id) {
+                <span class="confirm" role="group" [attr.aria-label]="'Confirmar eliminación de ' + c.nombre_completo">
+                  <button type="button" class="btn btn-sm btn-danger" (click)="remove(c)">Eliminar</button>
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="confirmId.set(null)">Cancelar</button>
+                </span>
+              } @else {
+                <a class="btn btn-sm btn-ghost" [routerLink]="['/clientes', c.id]" [attr.aria-label]="'Editar ' + c.nombre_completo">Editar</a>
+                <button type="button" class="btn btn-sm btn-ghost" (click)="confirmId.set(c.id)" [attr.aria-label]="'Eliminar ' + c.nombre_completo">
+                  Quitar
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr class="skeleton" aria-hidden="true"><td colspan="4"><span></span></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (meta(); as m) {
+  <nav class="pager" aria-label="Paginación">
+    <p class="mono">
+      @if (range(); as r) { {{ r.from }}–{{ r.to }} de {{ r.total }} }
+    </p>
+    <div class="pager-buttons">
+      <button type="button" class="btn btn-sm" [disabled]="m.page <= 1" (click)="setQuery({ page: m.page - 1 })">← Anterior</button>
+      <span class="mono page-num">{{ m.page }} / {{ m.pages }}</span>
+      <button type="button" class="btn btn-sm" [disabled]="m.page >= m.pages" (click)="setQuery({ page: m.page + 1 })">Siguiente →</button>
+    </div>
+  </nav>
+}

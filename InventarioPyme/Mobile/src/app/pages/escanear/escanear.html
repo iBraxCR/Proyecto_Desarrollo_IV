@@ -1,0 +1,25 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="barra"><ion-title>Buscar por código</ion-title></ion-toolbar>
+</ion-header>
+
+<ion-content class="pagina">
+  <form class="buscador" (submit)="buscar($event)">
+    <label for="codigo">Código de barras o SKU</label>
+    <input #campo id="codigo" class="entrada mono grande" inputmode="text" autocomplete="off" autocapitalize="characters"
+           enterkeyhint="search" spellcheck="false" placeholder="7441001234567 o ABA-001"
+           [value]="codigo()" (input)="codigo.set($any($event.target).value)" />
+    <span class="nota">Es el número que está debajo de las barras en la etiqueta, o el SKU del producto.</span>
+    <button type="submit" class="boton boton-fuerte" [disabled]="!codigo().trim() || buscando()">
+      {{ buscando() ? 'Buscando…' : 'Buscar' }}
+    </button>
+  </form>
+
+  @if (noEncontrado(); as c) {
+    <p class="aviso aviso-error" role="alert">
+      No hay ningún producto con el código <span class="mono">{{ c }}</span>.
+    </p>
+  }
+  @if (error(); as msg) {
+    <p class="aviso aviso-error" role="alert">{{ msg }}</p>
+  }
+</ion-content>

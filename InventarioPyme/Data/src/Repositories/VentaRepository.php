@@ -62,6 +62,7 @@ final class VentaRepository implements VentaRepositoryInterface
                 'cliente:id,cedula,nombre_completo,email,telefono,provincia,direccion',
                 'usuario:id,nombre_completo',
                 'detalles.producto:id,sku,nombre',
+                'envio:id,venta_id,transportista,numero_guia,estado,foto_entrega_url',
             ])
             ->find($id)
             ?->toArray();

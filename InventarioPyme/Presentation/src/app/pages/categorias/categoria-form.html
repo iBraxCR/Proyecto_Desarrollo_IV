@@ -1,0 +1,35 @@
+<a routerLink="/categorias" class="back">← Categorías</a>
+
+<header class="head">
+  <div>
+    <span class="eyebrow">Categorías</span>
+    <h1>{{ isEdit() ? (nombreActual() ?? 'Editar categoría') : 'Nueva categoría' }}</h1>
+  </div>
+</header>
+
+@if (serverError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<form class="sheet angosta" (submit)="onSubmit($event)" novalidate [attr.aria-busy]="loading()">
+  <div class="field">
+    <label for="nombre">Nombre</label>
+    <input id="nombre" class="input" [formField]="f.nombre" autocomplete="off"
+           [attr.aria-invalid]="f.nombre().touched() && f.nombre().invalid()" aria-describedby="nombre-error" />
+    <app-field-error [field]="f.nombre" errorId="nombre-error" />
+  </div>
+
+  <div class="field">
+    <label for="descripcion">Descripción <span class="opt">opcional</span></label>
+    <textarea id="descripcion" class="input" rows="3" [formField]="f.descripcion"
+              [attr.aria-invalid]="f.descripcion().touched() && f.descripcion().invalid()" aria-describedby="descripcion-error"></textarea>
+    <app-field-error [field]="f.descripcion" errorId="descripcion-error" />
+  </div>
+
+  <div class="submit-bar">
+    <a routerLink="/categorias" class="btn btn-ghost">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="f().submitting() || loading()">
+      {{ f().submitting() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Crear categoría' }}
+    </button>
+  </div>
+</form>

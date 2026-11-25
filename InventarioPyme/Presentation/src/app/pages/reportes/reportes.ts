@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource, signal 
 import { toApiError } from '../../core/api.service';
 import { descargarCsv, toCsv } from '../../shared/csv';
 import { Agrupar, completar, escala, fechaLocal, haceDias } from './periodos';
+import { ReporteEnvios } from './reporte-envios';
+import { ReporteInventario } from './reporte-inventario';
 import { ReportesService } from './reportes.service';
 
 const MAX_ETIQUETAS = 8;
@@ -14,7 +16,7 @@ interface Rango {
 
 @Component({
   selector: 'app-reportes',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, ReporteEnvios, ReporteInventario],
   templateUrl: './reportes.html',
   styleUrl: './reportes.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

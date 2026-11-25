@@ -1,0 +1,70 @@
+<a routerLink="/proveedores" class="back">← Proveedores</a>
+
+<header class="head">
+  <div>
+    <span class="eyebrow">Proveedores</span>
+    <h1>{{ isEdit() ? (nombreActual() ?? 'Editar proveedor') : 'Nuevo proveedor' }}</h1>
+  </div>
+</header>
+
+@if (serverError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<form class="sheet" (submit)="onSubmit($event)" novalidate [attr.aria-busy]="loading()">
+  <div class="grid">
+    <div class="field">
+      <label for="nombre">Nombre de la empresa</label>
+      <input id="nombre" class="input" [formField]="f.nombre" autocomplete="off"
+             [attr.aria-invalid]="f.nombre().touched() && f.nombre().invalid()" aria-describedby="nombre-error" />
+      <app-field-error [field]="f.nombre" errorId="nombre-error" />
+    </div>
+
+    <div class="field">
+      <label for="cedula">Cédula jurídica</label>
+      <input id="cedula" class="input mono" [formField]="f.cedula_juridica" autocomplete="off" placeholder="3-101-123456"
+             [attr.aria-invalid]="f.cedula_juridica().touched() && f.cedula_juridica().invalid()" aria-describedby="cedula-error" />
+      <app-field-error [field]="f.cedula_juridica" errorId="cedula-error" />
+    </div>
+
+    <div class="field">
+      <label for="contacto">Persona de contacto <span class="opt">opcional</span></label>
+      <input id="contacto" class="input" [formField]="f.contacto" autocomplete="off"
+             [attr.aria-invalid]="f.contacto().touched() && f.contacto().invalid()" aria-describedby="contacto-error" />
+      <app-field-error [field]="f.contacto" errorId="contacto-error" />
+    </div>
+
+    <div class="field">
+      <label for="telefono">Teléfono <span class="opt">opcional</span></label>
+      <input id="telefono" class="input mono" type="tel" [formField]="f.telefono" autocomplete="off" placeholder="2222-2222"
+             [attr.aria-invalid]="f.telefono().touched() && f.telefono().invalid()" aria-describedby="telefono-error" />
+      <app-field-error [field]="f.telefono" errorId="telefono-error" />
+    </div>
+
+    <div class="field wide">
+      <label for="email">Correo <span class="opt">opcional</span></label>
+      <input id="email" class="input" type="email" [formField]="f.email" autocomplete="off"
+             [attr.aria-invalid]="f.email().touched() && f.email().invalid()" aria-describedby="email-error" />
+      <app-field-error [field]="f.email" errorId="email-error" />
+    </div>
+
+    <div class="field wide">
+      <label for="direccion">Dirección <span class="opt">opcional</span></label>
+      <textarea id="direccion" class="input" rows="2" [formField]="f.direccion"
+                [attr.aria-invalid]="f.direccion().touched() && f.direccion().invalid()" aria-describedby="direccion-error"></textarea>
+      <app-field-error [field]="f.direccion" errorId="direccion-error" />
+    </div>
+
+    <label class="switch wide">
+      <input type="checkbox" [formField]="f.activo" />
+      <span>Proveedor activo (aparece al crear productos)</span>
+    </label>
+  </div>
+
+  <div class="submit-bar">
+    <a routerLink="/proveedores" class="btn btn-ghost">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="f().submitting() || loading()">
+      {{ f().submitting() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Crear proveedor' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,89 @@
+<header class="head">
+  <div>
+    <span class="eyebrow">Inventario</span>
+    <h1>Categorías</h1>
+  </div>
+  <a routerLink="/categorias/nueva" class="btn btn-primary">+ Nueva categoría</a>
+</header>
+
+<section class="toolbar solo-buscar" aria-label="Filtros">
+  <div class="field search">
+    <label for="buscar" class="sr-only">Buscar</label>
+    <input id="buscar" class="input" type="search" placeholder="Buscar categoría"
+           [value]="q() ?? ''" (input)="onSearch($any($event.target).value)" />
+  </div>
+</section>
+
+@if (actionError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<div class="sheet" [attr.aria-busy]="categorias.isLoading()">
+  @if (loadError(); as message) {
+    <div class="state">
+      <p class="notice notice-error" role="alert">{{ message }}</p>
+      <button type="button" class="btn" (click)="categorias.reload()">Reintentar</button>
+    </div>
+  } @else if (!categorias.isLoading() && rows().length === 0) {
+    <div class="state">
+      <p class="state-title">No hay categorías con ese nombre.</p>
+      <button type="button" class="btn" (click)="setQuery({ q: null, page: null })">Limpiar búsqueda</button>
+    </div>
+  } @else {
+    <table>
+      <caption class="sr-only">Listado de categorías</caption>
+      <thead>
+        <tr>
+          <th scope="col">Categoría</th>
+          <th scope="col" class="num">Productos</th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of rows(); track c.id) {
+          <tr>
+            <td>
+              <span class="name">{{ c.nombre }}</span>
+              @if (c.descripcion) {
+                <span class="sku">{{ c.descripcion }}</span>
+              }
+            </td>
+            <td class="num mono">
+              <a [routerLink]="['/productos']" [queryParams]="{ categoria: c.id }">{{ c.productos_count ?? 0 }}</a>
+            </td>
+            <td class="actions">
+              @if (confirmId() === c.id) {
+                <span class="confirm" role="group" [attr.aria-label]="'Confirmar eliminación de ' + c.nombre">
+                  <button type="button" class="btn btn-sm btn-danger" (click)="remove(c)">Eliminar</button>
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="confirmId.set(null)">Cancelar</button>
+                </span>
+              } @else {
+                <a class="btn btn-sm btn-ghost" [routerLink]="['/categorias', c.id]" [attr.aria-label]="'Editar ' + c.nombre">Editar</a>
+                <button type="button" class="btn btn-sm btn-ghost" (click)="confirmId.set(c.id)" [attr.aria-label]="'Eliminar ' + c.nombre">Quitar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <tr class="skeleton" aria-hidden="true"><td colspan="3"><span></span></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (meta(); as m) {
+  @if (m.pages > 1) {
+    <nav class="pager" aria-label="Paginación">
+      <p class="mono">
+        @if (range(); as r) { {{ r.from }}–{{ r.to }} de {{ r.total }} }
+      </p>
+      <div class="pager-buttons">
+        <button type="button" class="btn btn-sm" [disabled]="m.page <= 1" (click)="setQuery({ page: m.page - 1 })">← Anterior</button>
+        <span class="mono page-num">{{ m.page }} / {{ m.pages }}</span>
+        <button type="button" class="btn btn-sm" [disabled]="m.page >= m.pages" (click)="setQuery({ page: m.page + 1 })">Siguiente →</button>
+      </div>
+    </nav>
+  }
+}

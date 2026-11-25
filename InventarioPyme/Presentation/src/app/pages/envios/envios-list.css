@@ -1,0 +1,47 @@
+.pestanas {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--rule-strong);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pestana {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pestana:hover { color: var(--ink); }
+.pestana.is-on { color: var(--ink); border-bottom-color: var(--ink); }
+.pestana:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.cuenta { font-size: var(--text-xs); color: var(--ink-3); font-weight: 500; }
+
+.punto { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor !important; }
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.link-envio { font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+.link-envio:hover { color: var(--signal-ink); border-color: var(--signal); }
+.destino { display: block; font-weight: 500; }
+.fecha { font-size: var(--text-sm); white-space: nowrap; }
+
+.ayuda { margin-top: 1rem; font-size: var(--text-sm); color: var(--ink-3); }
+
+@media (max-width: 720px) {
+  .filtros { grid-template-columns: 1fr; }
+}

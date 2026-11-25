@@ -1,0 +1,146 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="barra">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/envios" text="" /></ion-buttons>
+    <ion-title>Envío #{{ id() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="pagina">
+  <div class="hueco">
+    @if (errorCarga(); as msg) {
+      <p class="aviso aviso-error" role="alert">{{ msg }}</p>
+    } @else if (envio.value(); as e) {
+      <header class="cabeza">
+        <span class="tag {{ claseEstado(e.estado) }}">{{ e.estado }}</span>
+        <h1>{{ e.venta?.cliente?.nombre_completo }}</h1>
+        <p class="sub">Venta #{{ e.venta_id }} · {{ e.venta?.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</p>
+      </header>
+
+      <section class="tarjeta destino" aria-label="Destino">
+        <p class="eyebrow">{{ e.provincia }}</p>
+        <p class="direccion">{{ e.direccion_entrega }}</p>
+        <p class="medio">{{ e.transportista }}@if (e.numero_guia) { · <span class="mono">{{ e.numero_guia }}</span> }</p>
+        <div class="atajos">
+          @if (mapa(); as url) {
+            <a class="boton" [href]="url" target="_blank" rel="noopener noreferrer">Abrir mapa</a>
+          }
+          @if (llamar(); as tel) {
+            <a class="boton" [href]="tel">Llamar</a>
+          }
+        </div>
+      </section>
+
+      @if (aviso(); as msg) { <p class="aviso aviso-ok" role="status">{{ msg }}</p> }
+      @if (error(); as msg) { <p class="aviso aviso-error" role="alert">{{ msg }}</p> }
+
+      @if (fotoPendiente()) {
+        <button type="button" class="boton boton-fuerte boton-ancho" (click)="subirFoto()">Reintentar subir la foto</button>
+      }
+
+      <!-- entrega con foto y ubicacion -->
+      @if (entregaCompleta()) {
+        <section class="tarjeta entrega" aria-labelledby="t-entrega">
+          <h2 id="t-entrega">Confirmar entrega</h2>
+
+          <div class="paso" [class.is-hecho]="foto()">
+            <span class="numero mono" aria-hidden="true">1</span>
+            <div class="paso-cuerpo">
+              <strong>Foto de la entrega</strong>
+              @if (foto(); as f) {
+                <img [src]="f.url" class="vista" alt="Foto tomada de la entrega" />
+                <button type="button" class="enlace" (click)="tomarFoto()">Tomar otra</button>
+              } @else {
+                <span class="nota">El paquete en la puerta o con la persona que lo recibe.</span>
+                <button type="button" class="boton boton-senal" (click)="tomarFoto()">Tomar foto</button>
+              }
+            </div>
+          </div>
+
+          <div class="paso" [class.is-hecho]="gpsEstado() === 'listo'">
+            <span class="numero mono" aria-hidden="true">2</span>
+            <div class="paso-cuerpo">
+              <strong>Ubicación</strong>
+              @switch (gpsEstado()) {
+                @case ('buscando') { <span class="nota" role="status">Buscando la señal del GPS…</span> }
+                @case ('listo') {
+                  <span class="nota mono">{{ gps()?.latitud?.toFixed(5) }}, {{ gps()?.longitud?.toFixed(5) }} · ±{{ gps()?.precision }} m</span>
+                }
+                @case ('fallo') {
+                  <span class="nota">No se pudo leer el GPS. Se puede confirmar igual, sin ubicación.</span>
+                  <button type="button" class="enlace" (click)="leerGps()">Intentar otra vez</button>
+                }
+                @default {
+                  <button type="button" class="enlace" (click)="leerGps()">Leer ubicación</button>
+                }
+              }
+            </div>
+          </div>
+
+          <button type="button" class="boton boton-fuerte boton-ancho" [disabled]="!foto() || trabajando() !== null"
+                  (click)="confirmarEntrega()">
+            {{ trabajando() === 'Entregado' ? 'Confirmando…' : 'Confirmar entrega' }}
+          </button>
+
+          @if (opciones().includes('Devuelto')) {
+            @if (confirmarDevuelto()) {
+              <div class="confirmar" role="group" aria-label="Confirmar devolución">
+                <p>¿No se pudo entregar? El envío queda como devuelto y se puede reenviar después.</p>
+                <div class="botones">
+                  <button type="button" class="boton boton-peligro" [disabled]="trabajando() !== null" (click)="cambiar('Devuelto')">Sí, devuelto</button>
+                  <button type="button" class="boton" (click)="confirmarDevuelto.set(false)">Cancelar</button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="enlace peligro" (click)="confirmarDevuelto.set(true)">No se pudo entregar</button>
+            }
+          }
+        </section>
+      }
+
+      <!-- salir a entregar o reenviar -->
+      @if (opciones().includes('En tránsito')) {
+        <section class="tarjeta entrega" aria-labelledby="t-salir">
+          <h2 id="t-salir">{{ e.estado === 'Devuelto' ? 'Reenviar' : 'Salir a entregar' }}</h2>
+          @if (necesitaGuia()) {
+            <div class="campo">
+              <label for="guia">Número de guía de {{ e.transportista }}</label>
+              <input id="guia" class="entrada mono" autocomplete="off" autocapitalize="characters"
+                     [value]="guia()" (input)="guia.set($any($event.target).value)" />
+            </div>
+          }
+          <button type="button" class="boton boton-fuerte boton-ancho" [disabled]="trabajando() !== null" (click)="cambiar('En tránsito')">
+            {{ trabajando() === 'En tránsito' ? 'Guardando…' : (e.estado === 'Devuelto' ? 'Reenviar' : 'Ya salió') }}
+          </button>
+        </section>
+      }
+
+      @if (!puedeDespachar() && e.estado !== 'Entregado') {
+        <p class="nota centro">Solo Bodega o Admin pueden despachar y confirmar entregas.</p>
+      }
+
+      <!-- ya entregado -->
+      @if (e.estado === 'Entregado') {
+        <section class="tarjeta hecho" aria-labelledby="t-hecho">
+          <h2 id="t-hecho">Entregado</h2>
+          <dl class="datos">
+            <div><dt>Salió</dt><dd class="mono">{{ e.fecha_envio ? (e.fecha_envio | date: 'd MMM, HH:mm') : '—' }}</dd></div>
+            <div><dt>Entregado</dt><dd class="mono">{{ e.fecha_entrega | date: 'd MMM, HH:mm' }}</dd></div>
+            @if (mapaEntrega(); as url) {
+              <div class="ancho">
+                <dt>Ubicación</dt>
+                <dd><a class="mono" [href]="url" target="_blank" rel="noopener noreferrer">{{ e.latitud }}, {{ e.longitud }} ↗</a></dd>
+              </div>
+            }
+          </dl>
+          @if (fotoGuardada.value(); as src) {
+            <img [src]="src" class="vista" alt="Foto de la entrega del envío {{ e.id }}" />
+          } @else if (e.foto_url && !fotoGuardada.error()) {
+            <div class="esqueleto foto-cargando" aria-hidden="true"></div>
+          }
+        </section>
+      }
+    } @else {
+      <div class="esqueleto alto" aria-hidden="true"></div>
+    }
+  </div>
+</ion-content>

@@ -3,5 +3,19 @@ CitasMedicas/
 CitasMedicas2/
 CitasMedicas2.zip
 
-# Basura de herramientas
+# Configuracion de editores (cada quien tiene la suya)
+.idea/
+.vscode/
+*.code-workspace
+
+# Caches y builds de Angular y Gradle
+.angular/
+.gradle/
+
+# Archivos temporales de Word y del sistema
+~$*
+*.tmp
 *.stackdump
+.DS_Store
+Thumbs.db
+desktop.ini

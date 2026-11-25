@@ -96,7 +96,7 @@
 }
 .link-producto:hover { color: var(--signal-ink); border-color: var(--signal); }
 
-.tipo { font-size: var(--text-xs); font-weight: 600; padding: 0.15rem 0.5rem; border-radius: var(--radius-pill); }
+.tipo { font-size: var(--text-xs); font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; }
 .tipo-entrada { background: var(--moss-wash); color: var(--moss); }
 .tipo-salida { background: var(--signal-wash); color: var(--signal-ink); }
 .tipo-ajuste { background: var(--paper-2); color: var(--ink-2); }

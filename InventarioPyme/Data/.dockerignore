@@ -1,0 +1,4 @@
+vendor
+RESTRequest
+*.log
+.phpunit.cache

@@ -1,0 +1,147 @@
+<a routerLink="/envios" class="volver">← Envíos</a>
+
+@if (loadError(); as message) {
+  <p class="notice notice-error" role="alert">{{ message }}</p>
+} @else if (envio.value(); as e) {
+  <header class="head">
+    <div>
+      <span class="eyebrow">Envío #{{ e.id }}</span>
+      <h1>{{ e.venta?.cliente?.nombre_completo }}</h1>
+      <p class="sub">
+        <a [routerLink]="['/ventas', e.venta_id]">Venta #{{ e.venta_id }}</a>
+        · {{ e.venta?.total | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}
+      </p>
+    </div>
+    <span class="tag {{ claseEstado(e.estado) }} estado">{{ e.estado }}</span>
+  </header>
+
+  <ol class="linea" aria-label="Seguimiento">
+    <li class="paso is-hecho">
+      <span class="marca" aria-hidden="true"></span>
+      <strong>Registrado</strong>
+      <span class="mono cuando">{{ e.venta?.fecha | date: 'd MMM, HH:mm' }}</span>
+    </li>
+    <li class="paso" [class.is-hecho]="e.fecha_envio">
+      <span class="marca" aria-hidden="true"></span>
+      <strong>Salió</strong>
+      <span class="mono cuando">{{ e.fecha_envio ? (e.fecha_envio | date: 'd MMM, HH:mm') : '—' }}</span>
+    </li>
+    @if (e.estado === 'Devuelto') {
+      <li class="paso is-hecho is-malo">
+        <span class="marca" aria-hidden="true"></span>
+        <strong>Devuelto</strong>
+        <span class="cuando">No se pudo entregar</span>
+      </li>
+    } @else {
+      <li class="paso" [class.is-hecho]="e.fecha_entrega">
+        <span class="marca" aria-hidden="true"></span>
+        <strong>Entregado</strong>
+        <span class="mono cuando">{{ e.fecha_entrega ? (e.fecha_entrega | date: 'd MMM, HH:mm') : '—' }}</span>
+      </li>
+    }
+  </ol>
+
+  @if (aviso(); as msg) {
+    <p class="notice notice-ok" role="status">{{ msg }}</p>
+  }
+  @if (error(); as msg) {
+    <p class="notice notice-error" role="alert">{{ msg }}</p>
+  }
+
+  <div class="detalle">
+    <div class="principal">
+      <section class="sheet bloque" aria-labelledby="t-entrega">
+        <h2 id="t-entrega" class="eyebrow">Entrega</h2>
+        <dl class="datos">
+          <div><dt>Dirección</dt><dd>{{ e.direccion_entrega }}, {{ e.provincia }}</dd></div>
+          <div><dt>Teléfono</dt><dd class="mono">{{ e.venta?.cliente?.telefono ?? '—' }}</dd></div>
+          <div><dt>Transporte</dt><dd>{{ e.transportista }}</dd></div>
+          <div><dt>Guía</dt><dd class="mono">{{ e.numero_guia ?? '—' }}</dd></div>
+          <div><dt>Costo</dt><dd class="mono">{{ e.costo | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</dd></div>
+          @if (mapa(); as url) {
+            <div>
+              <dt>Ubicación</dt>
+              <dd><a [href]="url" target="_blank" rel="noopener noreferrer" class="mono">{{ e.latitud }}, {{ e.longitud }} ↗</a></dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      @if (e.foto_url || puedeSubirFoto()) {
+        <section class="sheet bloque" aria-labelledby="t-foto">
+          <h2 id="t-foto" class="eyebrow">Foto de entrega</h2>
+          @if (e.foto_url) {
+            @if (foto.value(); as src) {
+              <img [src]="src" class="foto" alt="Foto de la entrega del envío {{ e.id }}" />
+            } @else if (foto.error()) {
+              <p class="nota">No se pudo cargar la foto.</p>
+            } @else {
+              <div class="foto foto-cargando" aria-hidden="true"></div>
+            }
+          } @else {
+            <p class="nota">Todavía no hay foto. La puede tomar el repartidor desde el celular.</p>
+          }
+          @if (puedeSubirFoto()) {
+            <label class="btn subir" [class.is-busy]="trabajando() === 'foto'">
+              {{ trabajando() === 'foto' ? 'Subiendo…' : (e.foto_url ? 'Cambiar foto' : 'Subir foto') }}
+              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="sr-only"
+                     [disabled]="trabajando() !== null" (change)="subirFoto($event)" />
+            </label>
+            <span class="nota">JPG, PNG o WebP, máximo 5 MB.</span>
+          }
+        </section>
+      }
+    </div>
+
+    <aside class="lado">
+      @if (opciones().length > 0) {
+        <section class="sheet bloque acciones" aria-labelledby="t-acciones">
+          <h2 id="t-acciones" class="eyebrow">Siguiente paso</h2>
+          @if (necesitaGuia()) {
+            <div class="field">
+              <label for="guia">Número de guía</label>
+              <input id="guia" class="input mono" [value]="guia()" (input)="guia.set($any($event.target).value); errorGuia.set(null)"
+                     [attr.aria-invalid]="!!errorGuia()" aria-describedby="guia-error" />
+              @if (errorGuia(); as msg) {
+                <span id="guia-error" class="field-error" role="alert">{{ msg }}</span>
+              }
+            </div>
+          }
+          @if (opciones().includes('Entregado')) {
+            <label class="check">
+              <input type="checkbox" [checked]="conGps()" (change)="conGps.set($any($event.target).checked)" />
+              Guardar mi ubicación al confirmar la entrega
+            </label>
+          }
+          @for (o of opciones(); track o; let primero = $first) {
+            <button type="button" class="btn" [class.btn-primary]="primero" [class.btn-danger]="o === 'Devuelto'"
+                    [disabled]="trabajando() !== null" (click)="cambiar(o)">
+              {{ trabajando() === o ? 'Guardando…' : accion(o, e.estado) }}
+            </button>
+          }
+        </section>
+      }
+
+      @if (puedeEditar()) {
+        <div class="gestion">
+          <a [routerLink]="['/envios', e.id, 'editar']" class="btn">Editar datos</a>
+          @if (e.estado === 'Pendiente') {
+            @if (confirmarBorrado()) {
+              <div class="confirmar" role="group" aria-label="Confirmar borrado">
+                <p>¿Borrar este envío? La venta no se toca.</p>
+                <div class="botones">
+                  <button type="button" class="btn btn-danger" [disabled]="trabajando() !== null" (click)="borrar()">Sí, borrar</button>
+                  <button type="button" class="btn btn-ghost" (click)="confirmarBorrado.set(false)">Cancelar</button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="btn btn-ghost borrar" (click)="confirmarBorrado.set(true)">Borrar envío</button>
+            }
+          }
+        </div>
+      }
+    </aside>
+  </div>
+} @else {
+  <p class="cargando">Cargando envío…</p>
+}

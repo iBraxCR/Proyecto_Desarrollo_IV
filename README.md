@@ -3,16 +3,26 @@
 Proyecto final del curso IF0009 Desarrollo de Software IV (UCR, II ciclo 2026).
 
 Es un sistema para manejar el inventario, las ventas y los envíos de una pequeña empresa.
-Por ahora tiene la base de datos, la API y la parte web. La app de celular va en la siguiente etapa.
+Tiene la base de datos, la API, la página web y una app para Android. El documento técnico y el manual de usuario
+están en [docs/](docs/) (en Markdown, Word y PDF).
 
 ## Cómo está armado
 
 Todo corre en Docker con 4 contenedores:
 
-- **inventario_db**: MySQL 8.4. Los scripts están en `db_dump/` (puerto 3307).
-- **inventario_phpmyadmin**: para ver la base de datos (puerto 8081).
-- **inventario_api**: la API en PHP con Slim 4, Eloquent y JWT. Está en `Data/` (puerto 8080).
-- **inventario_web**: el front en Angular 21, servido con nginx. Está en `Presentation/` (puerto 8000).
+- **inventario_db**: MySQL 8.4. Los scripts están en `db_dump/` (puerto 3307, solo desde esta compu).
+- **inventario_api**: la API en PHP con Slim 4, Eloquent y JWT, en Apache. Sirve `/api` y el Swagger en `/docs`.
+  Se arma con `Data/Dockerfile` (Apache configurado en `Data/apache.conf`).
+- **inventario_web**: la web en Angular 21 servida con nginx. Se arma con `Presentation/Dockerfile`: primero compila
+  Angular y después copia lo compilado a nginx (`Presentation/nginx.conf`).
+- **inventario_phpmyadmin**: phpMyAdmin con su imagen oficial, para ver la base de datos.
+
+Se entra a todo por el puerto 8000, que es el de la web: nginx sirve la página y pasa `/api` y `/docs` al contenedor
+de la API y `/phpmyadmin` al de phpMyAdmin. Así la web y la API quedan en el mismo origen (sin problemas de CORS)
+y el celular solo necesita una dirección. La API y phpMyAdmin no publican puertos propios.
+La base de datos va aparte para poder reiniciar o reconstruir lo demás sin tocar los datos.
+
+La app del celular está aparte en `Mobile/` (Ionic + Angular + Capacitor) y usa la misma API.
 
 En la API separamos el código así:
 
@@ -31,7 +41,7 @@ Todas las respuestas tienen la misma forma: `{ success, data, meta }` cuando sal
 Hay que tener Docker Desktop instalado. Todos los comandos se corren dentro de la carpeta `InventarioPyme/`.
 
 1. Copiar `.env.example` a `.env` y poner un `JWT_SECRET` largo (mínimo 32 caracteres).
-2. Copiar los dos archivos de `secrets/*.txt.example` quitándoles el `.example` y poner contraseñas.
+2. Copiar `secrets/db_password.txt.example` a `secrets/db_password.txt` y poner una contraseña (es la que usa la API).
 3. Correr:
 
 ```bash
@@ -41,9 +51,16 @@ docker-compose up -d
 Luego se abre:
 
 - Web: http://localhost:8000
-- API: http://localhost:8080/api
-- Swagger: http://localhost:8080/docs/
-- phpMyAdmin: http://localhost:8081 (usuario `root`, la clave es la de `secrets/db_root_password.txt`)
+- API: http://localhost:8000/api
+- Swagger: http://localhost:8000/docs/
+- phpMyAdmin: http://localhost:8000/phpmyadmin/ (usuario `root`, sin contraseña)
+- MySQL para HeidiSQL o Workbench: `127.0.0.1`, puerto `3307`, usuario `root`, sin contraseña
+
+El root no tiene contraseña para trabajar más rápido en la compu. Por eso el puerto 3307 solo se abre en la misma
+compu (no desde la red) y antes de subirlo a un servidor hay que ponerle una.
+
+Si se cambia algo de la web hay que reconstruir con `docker-compose up -d --build`. Los cambios en la API
+(`Data/src`) se ven sin reconstruir.
 
 Usuarios de prueba:
 
@@ -52,7 +69,8 @@ Usuarios de prueba:
 - Bodega: `bodega@pyme.cr` / `Bodega123!`
 
 Ojo: los scripts de la base solo corren la primera vez. Si se cambia algo en `db_dump/` hay que
-borrar el volumen con `docker-compose down -v` y volver a levantar. `03_mas_ventas.sql` mete unas 85 ventas
+borrar el volumen con `docker-compose down -v` y volver a levantar. `04_intentos_login.sql` crea la tabla para el límite de intentos de login. Si la base ya existía, se puede correr
+ese script a mano en phpMyAdmin. `03_mas_ventas.sql` mete unas 85 ventas
 de junio a noviembre para que los reportes tengan algo que mostrar.
 
 ## Pruebas
@@ -72,7 +90,64 @@ npm install
 npm start
 ```
 
-Queda en http://localhost:4200 y las llamadas a `/api` se mandan a `localhost:8080` (la API sí tiene que estar corriendo).
+Queda en http://localhost:4200 y las llamadas a `/api` se mandan a `localhost:8000` (Docker sí tiene que estar corriendo).
+
+## App móvil
+
+Está en `Mobile/`, hecha con Ionic 8, Angular 21 y Capacitor 7. Es para bodega y para quien reparte:
+
+- Ver productos y stock, buscar y filtrar los que tienen stock bajo
+- Buscar un producto escribiendo su código de barras o SKU
+- Registrar entradas, salidas y conteos (en "Contar" se escribe lo que hay en el estante y la app manda la diferencia)
+- Ver los envíos por estado, marcar que salieron y confirmar la entrega con foto y GPS
+
+Para probarla en la compu (la API tiene que estar levantada):
+
+```bash
+cd Mobile
+npm install
+npm start
+```
+
+Queda en http://localhost:8100. Se ve mejor con el modo celular del navegador (F12).
+
+Para el celular Android:
+
+```bash
+cd Mobile
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+El APK queda en `Mobile/android/app/build/outputs/apk/debug/app-debug.apk`. La primera vez Gradle baja Java 21 solo.
+
+La app no pide el servidor: lo busca sola. Al compilar (`npm run build`), `scripts/servidores.mjs` anota las
+direcciones donde puede estar la API: la IP de esta compu en la red con el puerto 8000 y `10.0.2.2:8000` (así ve
+el emulador a la compu). Al abrir, la app las prueba y se queda con la primera que contesta. Por eso el APK hay que
+compilarlo en la compu donde corre Docker, y el celular tiene que estar en el mismo Wi-Fi.
+
+Cuando esté subido a un servidor se compila así para que la app lo use primero:
+
+```bash
+SERVIDOR=https://inventario.midominio.com npm run build
+```
+
+En PowerShell: `$env:SERVIDOR="https://inventario.midominio.com"; npm run build`.
+Ojo con Laragon: su Apache usa el 8080, por eso Docker quedó en el 8000.
+
+Si el celular no conecta, lo más probable es el firewall de Windows: hay que dejar pasar el puerto 8000.
+
+## Pantallas de la web
+
+Inicio, ventas (vender, historial, anular), envíos, clientes, productos, movimientos (kardex), proveedores, categorías,
+reportes, usuarios (solo Admin) y "Mi cuenta" para cambiar la contraseña propia.
+
+Reportes: ventas por período, productos más vendidos, envíos por estado y provincia, valor del inventario por
+categoría y productos por reponer. Todos con tabla y exportar a CSV.
+
+Seguridad extra: después de 5 intentos fallidos de login con el mismo correo hay que esperar 15 minutos.
 
 ## Permisos por rol
 
@@ -80,6 +155,7 @@ Queda en http://localhost:4200 y las llamadas a `/api` se mandan a `localhost:80
 - Clientes: todos pueden ver, solo Admin y Vendedor pueden modificar.
 - Ventas: todos pueden ver, solo Admin y Vendedor pueden vender o anular.
 - Movimientos de inventario: todos ven el kardex, solo Admin y Bodega registran entradas, salidas y ajustes.
+- Envíos: todos pueden ver; Admin y Vendedor los crean y editan; Admin y Bodega los despachan, confirman la entrega y suben la foto.
 - Reportes: todos.
 - Usuarios: solo Admin.
 

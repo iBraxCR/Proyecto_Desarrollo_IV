@@ -7,7 +7,7 @@
   flex-wrap: wrap;
   margin-bottom: 1.75rem;
 }
-.head h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); margin-top: 0.35rem; }
+.head h1 { font-size: 1.75rem; margin-top: 0.2rem; }
 
 .sheet {
   background: var(--card);
@@ -22,12 +22,9 @@
 .sheet th {
   padding: 0.75rem 1rem;
   text-align: left;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-2);
   border-bottom: 1px solid var(--rule);
   background: color-mix(in oklch, var(--paper) 60%, var(--card));
 }
@@ -39,7 +36,7 @@
 }
 .sheet tbody tr:last-child td { border-bottom: 0; }
 .sheet tbody tr:not(.skeleton) { transition: background var(--dur-fast); }
-.sheet tbody tr:not(.skeleton):hover { background: color-mix(in oklch, var(--signal-wash) 35%, transparent); }
+.sheet tbody tr:not(.skeleton):hover { background: color-mix(in oklch, var(--paper-2) 60%, transparent); }
 .sheet tr.is-dim td { color: var(--ink-3); }
 
 .name { display: block; font-weight: 600; }
@@ -85,6 +82,9 @@
 .tag-anulada { background: var(--danger-wash); color: var(--danger); }
 .tag-pagada { background: var(--moss-wash); color: var(--moss); }
 .tag-pendiente { background: var(--signal-wash); color: var(--signal-ink); }
+.tag-en-transito { background: color-mix(in oklch, var(--ink) 10%, transparent); color: var(--ink); }
+.tag-entregado { background: var(--moss-wash); color: var(--moss); }
+.tag-devuelto { background: var(--danger-wash); color: var(--danger); }
 
 @media (max-width: 720px) {
   .hide-sm { display: none; }
