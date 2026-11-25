@@ -14,7 +14,8 @@ el emulador con la app abierta y VS Code con el proyecto.
 - Mostrar los Dockerfile: `Data/Dockerfile` (Apache con PHP y la API) y `Presentation/Dockerfile` (compila Angular y lo sirve con nginx).
 - Mostrar `Presentation/nginx.conf`: cómo nginx pasa `/api` al contenedor de la API.
 - En la terminal: `docker-compose down` y `docker-compose up -d`, luego `docker-compose ps` para ver que quedan "healthy".
-- Abrir http://localhost:8000/docs/ (Swagger) y http://localhost:8000/phpmyadmin/ con las tablas.
+- Abrir https://joschua.treecodes.net/desarrollo/docs/ (Swagger) y, en la compu, http://localhost:8000/phpmyadmin/ con las tablas
+  (en el servidor phpMyAdmin no se publica).
 
 ## 3:00 – 5:00 · API por dentro
 

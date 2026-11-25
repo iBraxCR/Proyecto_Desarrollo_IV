@@ -1,0 +1,8 @@
+Inventario PYME - https://joschua.treecodes.net/desarrollo/
+
+Rol        Correo            Contraseña
+Admin      admin@pyme.cr     Admin123!
+Vendedor   ventas@pyme.cr    Vendedor123!
+Bodega     bodega@pyme.cr    Bodega123!
+
+(Verificadas con login real contra la API el 2026-11-24.)

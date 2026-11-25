@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, NavController } from '@ionic/angular/standalone';
 import { toApiError } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 
@@ -13,7 +12,7 @@ import { AuthService } from '../../core/auth.service';
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
 
   readonly motivo = input<string>();
 
@@ -34,7 +33,8 @@ export class LoginPage {
     this.error.set(null);
     try {
       await this.auth.login(this.email().trim(), this.clave());
-      await this.router.navigateByUrl('/', { replaceUrl: true });
+      // navigateRoot borra las paginas viejas: si no, Ionic vuelve a la lista que fallo con el token anterior
+      await this.nav.navigateRoot('/');
     } catch (err) {
       this.error.set(toApiError(err).message);
     } finally {

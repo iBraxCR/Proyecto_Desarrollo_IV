@@ -29,7 +29,12 @@ export class DashboardPage {
     loader: async (): Promise<Resumen> => {
       const [productos, bajo, clientes, categorias] = await Promise.all([
         this.api.list<Producto>('productos', { limit: 1, activo: 'true' }),
-        this.api.list<Producto>('productos', { limit: 6, stock_bajo: true, activo: 'true', sort: 'stock' }),
+        this.api.list<Producto>('productos', {
+          limit: 6,
+          stock_bajo: true,
+          activo: 'true',
+          sort: 'stock',
+        }),
         this.api.list<unknown>('clientes', { limit: 1 }),
         this.api.list<Categoria>('categorias', { limit: 100, sort: 'nombre' }),
       ]);

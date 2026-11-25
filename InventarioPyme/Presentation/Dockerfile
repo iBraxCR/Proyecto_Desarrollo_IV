@@ -7,7 +7,9 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npx ng build --configuration production
+# en el servidor va bajo /desarrollo/: BASE_HREF=/desarrollo/ docker compose up -d --build web
+ARG BASE_HREF=/
+RUN npx ng build --configuration production --base-href "$BASE_HREF"
 
 # 2) servir lo compilado
 FROM nginx:1.27-alpine

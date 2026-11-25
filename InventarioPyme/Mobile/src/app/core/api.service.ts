@@ -65,7 +65,7 @@ export function toApiError(error: unknown): ApiError {
   if (error instanceof HttpErrorResponse) {
     const body = error.error as Partial<ApiErrorBody> | null;
     if (body?.error?.message) return new ApiError(body.error.message, error.status, body.error.details ?? {});
-    if (error.status === 0) return new ApiError('No se encontró el servidor. Revise que el celular tenga internet o esté en el mismo Wi-Fi que la compu.', 0);
+    if (error.status === 0) return new ApiError('No se encontró el servidor. Revise que el celular tenga internet.', 0);
     return new ApiError(`Error del servidor (${error.status}).`, error.status);
   }
   return new ApiError('Ocurrió un error inesperado.', -1);

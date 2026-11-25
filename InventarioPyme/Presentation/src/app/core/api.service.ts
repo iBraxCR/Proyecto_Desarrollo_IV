@@ -3,7 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { ApiErrorBody, ApiOk, ListQuery, Page } from './models';
 
-export const API_BASE = '/api';
+// sale del <base href>: '/api' en la compu y '/desarrollo/api' en el servidor, sin tocar el codigo
+export const API_BASE = new URL('api', document.baseURI).pathname;
 
 export class ApiError extends Error {
   constructor(

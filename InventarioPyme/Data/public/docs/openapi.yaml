@@ -14,7 +14,8 @@ info:
 
     Los listados aceptan `page`, `limit` (max 100), `search`, `sort` y `order`.
 servers:
-  - url: /api
+  # relativo al openapi.yaml: sirve en /api y en /desarrollo/api
+  - url: ../api
 security:
   - bearer: []
 

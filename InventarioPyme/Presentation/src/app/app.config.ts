@@ -18,7 +18,8 @@ registerLocaleData(localeEsCr);
 function reloadOnStaleChunk(event: NavigationError): void {
   const message = event.error instanceof Error ? event.error.message : String(event.error);
   if (/dynamically imported module|Loading chunk|Importing a module script failed/i.test(message)) {
-    window.location.assign(event.url);
+    // event.url no trae el <base href> (ej. /desarrollo/), por eso se arma contra document.baseURI
+    window.location.assign(new URL(event.url.replace(/^\//, ''), document.baseURI).href);
   }
 }
 

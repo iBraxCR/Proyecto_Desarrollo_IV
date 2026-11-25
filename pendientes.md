@@ -57,8 +57,9 @@ App móvil
 - [x] Buscar producto por código de barras o SKU (se quitó el escáner con cámara; la cámara queda para la foto de entrega)
 - [x] GPS y foto para confirmar la entrega de un envío
 - [x] Barra de estado del celular con iconos oscuros (antes no se veía la hora)
-- [ ] Probarla en un celular de verdad (en el emulador funciona todo): que encuentre el servidor sola y que la cámara y el GPS anden.
-  Si no conecta a la compu, es el firewall de Windows en el puerto 8000
+- [x] Apunta al servidor publicado por https (probada en el emulador contra la VPS con Bodega: productos y envíos) (24/11)
+- [x] Arreglado: después de volver a entrar con la sesión vencida la lista seguía diciendo "Token inválido" (24/11)
+- No se prueba en un celular de verdad: tengo iPhone y la app es para Android. La cámara y el GPS solo se vieron en el emulador
 
 Reportes
 - [x] Envíos por estado y por provincia (gráfico, tabla y exportar)
@@ -70,21 +71,20 @@ Reportes
 - [x] Reporte de stock bajo y valor del inventario por categoría
 - [x] Limitar intentos de login (5 en 15 min) y que cada usuario pueda cambiar su contraseña ("Mi cuenta")
 - [x] Swagger y api.http con los endpoints nuevos
-- [ ] Subirlo a un servidor (Railway, Render, un VPS...)
-- [ ] HTTPS en el servidor
-- [ ] Configuración de producción (sección 7.6 del documento técnico): `JWT_SECRET` nuevo, contraseña al root de MySQL,
-  `CORS_ORIGINS` y `PMA_ABSOLUTE_URI` con el dominio real, `APP_DEBUG=false`
-- [ ] Recompilar el APK con el dominio: `$env:SERVIDOR="https://tu-dominio"; npm run build`, luego `npx cap sync android`
-  y `./gradlew assembleDebug`
-- [ ] Decidir si se borran los envíos de prueba #8 y #10 (el #10 sale en una foto del manual)
+- [x] Subido al VPS: https://joschua.treecodes.net/desarrollo/ con HTTPS y Cloudflare (24/11)
+- [x] Web bajo el prefijo /desarrollo/ (BASE_HREF), Swagger y redirects arreglados, CORS para la app (24/11)
+- [x] APK compilado con el dominio (24/11)
+- Las contraseñas de prueba se quedan así (es una demo, se muestran en el login). Los envíos de prueba se quedan
+- [ ] Hacer commit de los cambios: están sin commit en la VPS y en la compu. Hacerlo desde un solo lado
+  (los 2 archivos del login de la app y el mensaje de error solo están en la compu)
 
 ## Entrega
 
 - [x] Documento técnico: introducción, arquitectura, modelo E-R, API, seguridad, pruebas e instalación
 - [x] Manual de usuario con capturas de la web y la app
 - [x] Word y PDF actualizados con los 4 contenedores, la búsqueda por código y el servidor automático (24/11)
-- [ ] Los Word y PDF buenos (con portada y la redacción revisada) están en Descargas como
-  `Inventario PYME - ... - Joschua`. Los de `docs/` son la versión vieja: copiar los buenos a `docs/` antes de subir a Git
+- [x] Documento técnico (7.6 Servidor publicado), manual, README y guion con la dirección del servidor (24/11).
+  Los Word están en Descargas (`Inventario PYME - ... - Joschua.docx`) y los PDF ya copiados a `docs/`
 - [x] Guion para el video (`docs/guion-video.md`)
 - [ ] Video de 10 a 15 minutos
 - [ ] Preparar la defensa
@@ -94,5 +94,5 @@ Reportes
 1. **23/11**: ventas y kardex funcionando en la API y la web ✔
 2. **26/11**: envíos en la API y la web ✔
 3. **28/11**: reportes, app móvil y pantallas que faltan ✔ (24/11)
-4. **30/11**: subido a la nube (falta), documento y manual ✔
+4. **30/11**: subido a la nube ✔ (24/11), documento y manual ✔
 5. **01/12**: grabar el video

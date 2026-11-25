@@ -4,7 +4,9 @@ Proyecto final del curso IF0009 Desarrollo de Software IV (UCR, II ciclo 2026).
 
 Es un sistema para manejar el inventario, las ventas y los envíos de una pequeña empresa.
 Tiene la base de datos, la API, la página web y una app para Android. El documento técnico y el manual de usuario
-están en [docs/](docs/) (en Markdown, Word y PDF).
+están en [docs/](docs/) (en PDF).
+
+Está publicado en **https://joschua.treecodes.net/desarrollo/** (ver [Servidor publicado](#servidor-publicado)).
 
 ## Cómo está armado
 
@@ -123,21 +125,35 @@ cd android
 
 El APK queda en `Mobile/android/app/build/outputs/apk/debug/app-debug.apk`. La primera vez Gradle baja Java 21 solo.
 
-La app no pide el servidor: lo busca sola. Al compilar (`npm run build`), `scripts/servidores.mjs` anota las
-direcciones donde puede estar la API: la IP de esta compu en la red con el puerto 8000 y `10.0.2.2:8000` (así ve
-el emulador a la compu). Al abrir, la app las prueba y se queda con la primera que contesta. Por eso el APK hay que
-compilarlo en la compu donde corre Docker, y el celular tiene que estar en el mismo Wi-Fi.
-
-Cuando esté subido a un servidor se compila así para que la app lo use primero:
+La app no pide el servidor. El APK que se entrega se compila apuntando al servidor publicado:
 
 ```bash
-SERVIDOR=https://inventario.midominio.com npm run build
+SERVIDOR=https://joschua.treecodes.net/desarrollo npm run build
+npx cap sync android
 ```
 
-En PowerShell: `$env:SERVIDOR="https://inventario.midominio.com"; npm run build`.
+En PowerShell: `$env:SERVIDOR="https://joschua.treecodes.net/desarrollo"; npm run build`.
+
+`scripts/servidores.mjs` anota esa dirección y la app solo usa esa. Funciona con datos móviles o cualquier Wi-Fi.
+La app solo permite https (no hay `usesCleartextTraffic`), así que si se compila sin `SERVIDOR` las direcciones de la
+red local (`http://IP:8000`, `10.0.2.2`) no sirven en el celular; para probar en la compu se usa `npm start`.
+Ojo con `npm test`: vuelve a generar `servidores.ts` sin `SERVIDOR`, por eso el build va después de las pruebas.
+
 Ojo con Laragon: su Apache usa el 8080, por eso Docker quedó en el 8000.
 
-Si el celular no conecta, lo más probable es el firewall de Windows: hay que dejar pasar el puerto 8000.
+## Servidor publicado
+
+Corre en un VPS con los mismos 4 contenedores: https://joschua.treecodes.net/desarrollo/
+
+- El nginx del VPS tiene HTTPS (con Cloudflare delante) y pasa `/desarrollo/` al contenedor web, que solo escucha
+  en `127.0.0.1:8100` (puerto puesto en `docker-compose.override.yml`, que solo existe en el servidor).
+- La web se compila con el prefijo: `BASE_HREF=/desarrollo/` en el `.env` y `docker compose up -d --build web`.
+  La dirección de la API sale del `<base href>`, así que el código es el mismo en la compu (`/api`) y en el servidor
+  (`/desarrollo/api`). Los redirects de nginx son relativos para no perder el prefijo.
+- `CORS_ORIGINS` tiene el dominio y `https://localhost` (el origen de la app del celular). Sin eso la app no entra.
+- phpMyAdmin no se publica (da 404) y MySQL solo escucha en `127.0.0.1:3307`.
+- La API recibe la IP real del visitante (`CF-Connecting-IP`) para guardar los intentos de login.
+- Es una demo: los usuarios tienen las contraseñas de prueba de arriba.
 
 ## Pantallas de la web
 

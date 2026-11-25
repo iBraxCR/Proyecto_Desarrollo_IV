@@ -1,5 +1,6 @@
 // Antes de compilar anota en que direcciones puede estar la API, para que la app la busque sola.
-// Orden: el servidor publicado (variable SERVIDOR), la IP de esta compu en la red y el emulador de Android.
+// Con SERVIDOR (el publicado, https) la app usa solo ese. Sin SERVIDOR prueba la IP de esta compu en la red
+// y el emulador de Android (eso es http: solo sirve en un APK de prueba que permita http).
 //   SERVIDOR=https://inventario.midominio.com npm run build
 import { networkInterfaces } from 'node:os';
 import { writeFileSync } from 'node:fs';
@@ -29,12 +30,13 @@ function ipsDeLaRed() {
 }
 
 const publicado = (process.env.SERVIDOR ?? '').trim().replace(/\/+$/, '');
-const servidores = [
-  ...(publicado ? [publicado] : []),
-  ...ipsDeLaRed().map((ip) => `http://${ip}:${PUERTO}`),
-  // asi ve el emulador de Android a la compu
-  `http://10.0.2.2:${PUERTO}`,
-];
+const servidores = publicado
+  ? [publicado]
+  : [
+      ...ipsDeLaRed().map((ip) => `http://${ip}:${PUERTO}`),
+      // asi ve el emulador de Android a la compu
+      `http://10.0.2.2:${PUERTO}`,
+    ];
 const unicos = [...new Set(servidores)];
 
 writeFileSync(

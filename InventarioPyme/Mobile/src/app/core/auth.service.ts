@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavController } from '@ionic/angular/standalone';
 import { Preferences } from '@capacitor/preferences';
 import { ApiService } from './api.service';
 import { LoginResult, Rol, Usuario } from './models';
@@ -16,7 +16,7 @@ interface Sesion {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(ApiService);
-  private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
   private readonly sesion = signal<Sesion | null>(null);
 
   readonly usuario = computed(() => this.sesion()?.usuario ?? null);
@@ -52,6 +52,7 @@ export class AuthService {
   async salir(motivo?: 'vencida'): Promise<void> {
     this.sesion.set(null);
     await Preferences.remove({ key: CLAVE });
-    await this.router.navigate(['/login'], motivo ? { queryParams: { motivo } } : {});
+    // a la raiz para que no queden pantallas abiertas con datos del usuario anterior
+    await this.nav.navigateRoot(['/login'], motivo ? { queryParams: { motivo } } : {});
   }
 }

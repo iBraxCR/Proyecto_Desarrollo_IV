@@ -43,7 +43,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en el archivo .env}
       JWT_TTL: ${JWT_TTL:-28800}
       # la web entra por el mismo puerto; esto es para ng serve y la app del celular
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:8100,http://localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:8100,http://localhost,https://localhost}
       APP_DEBUG: ${APP_DEBUG:-false}
     # sin puerto publicado: se entra por la web (/api y /docs)
     expose:
@@ -67,6 +67,9 @@ services:
   web:
     build:
       context: ./Presentation
+      args:
+        # / en la compu; en el servidor /desarrollo/ (la API sale sola de aqui)
+        BASE_HREF: ${BASE_HREF:-/}
     container_name: inventario_web
     restart: unless-stopped
     ports:

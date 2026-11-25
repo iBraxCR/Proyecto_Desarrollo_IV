@@ -1,11 +1,11 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// androidScheme http para poder hablar con la API por http en la red local
+// la API va por https, asi que la app tambien usa https y no se permite trafico http
 const config: CapacitorConfig = {
   appId: 'cr.ucr.inventariopyme',
   appName: 'Inventario PYME',
   webDir: 'dist/inventario-movil/browser',
-  server: { androidScheme: 'http', cleartext: true },
+  server: { androidScheme: 'https' },
 };
 
 export default config;
