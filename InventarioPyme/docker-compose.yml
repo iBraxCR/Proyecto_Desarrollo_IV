@@ -7,8 +7,8 @@ services:
     container_name: inventario_db
     restart: unless-stopped
     environment:
-      # root sin contraseña (pedido para desarrollo); por eso el puerto solo se abre en esta compu
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      # las dos claves salen de secrets/ (no se suben a git)
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
       MYSQL_DATABASE: inventario_pyme
       MYSQL_USER: inventario_app
       MYSQL_PASSWORD_FILE: /run/secrets/db_password
@@ -21,8 +21,9 @@ services:
       - db_data:/var/lib/mysql
     secrets:
       - db_password
+      - db_root_password
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$(cat /run/secrets/db_root_password)\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -102,3 +103,5 @@ volumes:
 secrets:
   db_password:
     file: ./secrets/db_password.txt
+  db_root_password:
+    file: ./secrets/db_root_password.txt

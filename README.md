@@ -44,7 +44,8 @@ Hay que tener Docker Desktop instalado. Todos los comandos se corren dentro de l
 
 1. Copiar `.env.example` a `.env` y poner un `JWT_SECRET` largo (mínimo 32 caracteres).
 2. Copiar `secrets/db_password.txt.example` a `secrets/db_password.txt` y poner una contraseña (es la que usa la API).
-3. Correr:
+3. Copiar `secrets/db_root_password.txt.example` a `secrets/db_root_password.txt` y poner otra contraseña (es la del usuario `root` de MySQL).
+4. Correr:
 
 ```bash
 docker-compose up -d
@@ -55,11 +56,17 @@ Luego se abre:
 - Web: http://localhost:8000
 - API: http://localhost:8000/api
 - Swagger: http://localhost:8000/docs/
-- phpMyAdmin: http://localhost:8000/phpmyadmin/ (usuario `root`, sin contraseña)
-- MySQL para HeidiSQL o Workbench: `127.0.0.1`, puerto `3307`, usuario `root`, sin contraseña
+- phpMyAdmin: http://localhost:8000/phpmyadmin/ (usuario `root`, contraseña la de `secrets/db_root_password.txt`)
+- MySQL para HeidiSQL o Workbench: `127.0.0.1`, puerto `3307`, usuario `root`, la misma contraseña
 
-El root no tiene contraseña para trabajar más rápido en la compu. Por eso el puerto 3307 solo se abre en la misma
-compu (no desde la red) y antes de subirlo a un servidor hay que ponerle una.
+El puerto 3307 solo se abre en la misma compu (no desde la red).
+
+Si la base ya existía de antes (cuando root no tenía contraseña), MySQL no la cambia solo porque la clave
+solo se aplica al crear el volumen. Se le pone una vez con:
+
+```bash
+docker exec inventario_db sh -c 'P=$(cat /run/secrets/db_root_password); mysql -uroot -e "ALTER USER root@\"%\" IDENTIFIED BY \"$P\"; ALTER USER root@localhost IDENTIFIED BY \"$P\";"'
+```
 
 Si se cambia algo de la web hay que reconstruir con `docker-compose up -d --build`. Los cambios en la API
 (`Data/src`) se ven sin reconstruir.
